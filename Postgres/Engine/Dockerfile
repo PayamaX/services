@@ -1,8 +1,8 @@
 ARG PAX_PG_FW_VER
 ARG PAX_PG_EG_VER
-ARG PAX_JAVA_VER
+ARG PAX_JRE_VER
 FROM flyway/flyway:${PAX_PG_FW_VER} AS flyway-source
-FROM eclipse-temurin:${PAX_JAVA_VER} AS jre-source
+FROM eclipse-temurin:${PAX_JRE_VER} AS jre-source
 FROM postgres:${PAX_PG_EG_VER}
 
 ARG PAX_PG_PG_USR

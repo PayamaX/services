@@ -1,34 +1,34 @@
 services:
-  # pax_api:
-  #   profiles:
-  #     - api
-  #   image: ghcr.io/payamax/api-go:${PAX_TAG}
-  #   hostname: pax-api
-  #   build:
-  #     context: ./PayamaX/Api/
-  #     dockerfile: Dockerfile
-  #     args:
-  #       PAX_AP_VER: ${PAX_TAG}
-  #       PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
-  #       PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
-  #       PAX_KC_PUB_REALM_URL: ${PAX_AUTH_REALM_URL}
-  #       PAX_FILES_PUB_URL: ${PAX_FILES_PUB_URL}
-  #   container_name: pax__services__pax_ap
-  #   restart: always
-  #   depends_on:
-  #     pgdb:
-  #       condition: service_healthy
-  #     oseg:
-  #       condition: service_healthy
-  #   ports:
-  #     - "18100:8080"
-  #   healthcheck:
-  #     # Use port 8080 for .NET 8+ (or port 80 for .NET 6/7)
-  #     test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health | grep -qE '^(200|401)$'"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 10s
+  pax_api:
+    profiles:
+      - api
+    image: ghcr.io/payamax/api-go:${PAX_TAG}
+    hostname: pax-api
+    build:
+      context: ./PayamaX/Api/
+      dockerfile: Dockerfile
+      args:
+        PAX_AP_VER: ${PAX_TAG}
+        PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
+        PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
+        PAX_KC_PUB_REALM_URL: ${PAX_AUTH_REALM_URL}
+        PAX_FILES_PUB_URL: ${PAX_FILES_PUB_URL}
+    container_name: pax__services__pax_ap
+    restart: always
+    depends_on:
+      pgdb:
+        condition: service_healthy
+      oseg:
+        condition: service_healthy
+    ports:
+      - "18100:8080"
+    healthcheck:
+      # Use port 8080 for .NET 8+ (or port 80 for .NET 6/7)
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health | grep -qE '^(200|401)$'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
   
   # pax_admin:
   #   profiles:
@@ -133,7 +133,7 @@ services:
       args:
         PAX_PG_EG_VER: ${PAX_PG_EG_VER}
         PAX_PG_FW_VER: ${PAX_PG_FW_VER}
-        PAX_JAVA_VER: ${PAX_JAVA_VER}
+        PAX_JRE_VER: ${PAX_JRE_VER}
         PAX_PG_PG_USR: ${PAX_PG_PG_USR}
         PAX_PG_PG_PWD: ${PAX_PG_PG_PWD}
         PAX_PG_PG_DB: ${PAX_PG_PG_DB}
