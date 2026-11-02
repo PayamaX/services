@@ -1,0 +1,109 @@
+name: OpenSearch
+
+on:
+  push:
+    paths:
+      - OpenSearch/**
+      - .github/workflows/OpenSearch.yml
+      - '\+env'
+      - docker.tag
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Prepare
+        run: |
+          mkdir -p OpenSearch/Engine/.tls
+          mkdir -p OpenSearch/UI/.tls
+
+          cat > OpenSearch/UI/.tls/root-ca.pem <<'EOF'
+          ${{ vars.ROOT_CA_PUB_PEM }}
+          EOF
+
+          cat > OpenSearch/UI/.tls/admin.pem <<'EOF'
+          ${{ vars.ADMIN_PUB_PEM }}
+          EOF
+          
+          cat > OpenSearch/UI/.tls/admin-key.pem <<'EOF'
+          ${{ secrets.ADMIN_KEY_PEM }}
+          EOF
+
+          cat > OpenSearch/Engine/.tls/root-ca.pem <<'EOF'
+          ${{ vars.ROOT_CA_PUB_PEM }}
+          EOF
+
+          cat > OpenSearch/Engine/.tls/admin.pem <<'EOF'
+          ${{ vars.ADMIN_PUB_PEM }}
+          EOF
+          
+          cat > OpenSearch/Engine/.tls/admin-key.pem <<'EOF'
+          ${{ secrets.ADMIN_KEY_PEM }}
+          EOF
+          
+          cat > OpenSearch/Engine/.tls/node1.pem <<'EOF'
+          ${{ vars.NODE1_PUB_PEM }}
+          EOF
+          
+          cat > OpenSearch/Engine/.tls/node1-key.pem <<'EOF'
+          ${{ secrets.NODE1_KEY_PEM }}
+          EOF
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Load +env
+        run: |
+          cat +env >> $GITHUB_ENV
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Lowercase repository owner
+        run: |
+          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Push?
+        run: echo ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Resolve TAG
+        run: bash .github/scripts/tag.sh
+
+      - name: Build OpenSearch Engine
+        uses: docker/build-push-action@v7
+        with:
+          context: ./OpenSearch/Engine
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_MODE=CI
+            OS_EG_VER=${{ env.OS_EG_VER }}
+            OS_EG_PWD=${{ env.OS_EG_PWD }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxeg:${{ env.TAG }}
+
+      - name: Build OpenSearch UI
+        uses: docker/build-push-action@v7
+        with:
+          context: ./OpenSearch/UI
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_MODE=CI
+            OS_UI_VER=${{ env.OS_UI_VER }}
+            OS_EG_PWD=${{ env.OS_EG_PWD }}
+            OS_EG_URL=${{ env.OS_EG_URL }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxui:${{ env.TAG }}

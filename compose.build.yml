@@ -1,0 +1,236 @@
+services:
+  pax_api:
+    profiles:
+      - api
+    image: ghcr.io/payamax/api-go:${TAG}
+    hostname: pax-api
+    build:
+      context: ./PayamaX/Api/
+      dockerfile: Dockerfile
+      args:
+        PAX_AP_VER: ${TAG}
+        PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
+        PG_PAX_DML_API_PWD: ${PG_PAX_DML_API_PWD}
+        KC_PUB_REALM_URL: ${PAX_AUTH_REALM_URL}
+        PAX_FILES_PUB_URL: ${PAX_FILES_PUB_URL}
+    container_name: pax__services__pax_ap
+    restart: always
+    depends_on:
+      pgdb:
+        condition: service_healthy
+      oseg:
+        condition: service_healthy
+    ports:
+      - "18100:8080"
+    healthcheck:
+      # Use port 8080 for .NET 8+ (or port 80 for .NET 6/7)
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health | grep -qE '^(200|401)$'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+  
+  pax_admin:
+    profiles:
+      - api
+      - admin
+      - full
+    image: ghcr.io/payamax/admin-go:${TAG}
+    hostname: pax-admin
+    build:
+      context: ./PayamaX/Admin/
+      dockerfile: Dockerfile
+      args:
+        PAX_AD_VER: ${TAG}
+        PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
+        KC_URL: ${KC_URL}
+        KC_REALM: ${KC_REALM}
+        PAX_API_URL: ${PAX_API_URL}
+    container_name: pax__services__pax_ad
+    restart: always
+    depends_on:
+      pax_api:
+        condition: service_healthy
+    ports:
+      - "18101:80"
+  
+  nginx:
+    profiles:
+      - nginx
+      - api
+    build:
+      context: ./NGinX/
+      dockerfile: Dockerfile
+    image: ghcr.io/payamax/nginx-go:${TAG}
+    container_name: pax__services__nginx
+    hostname: pax-nginx
+    ports:
+      - "18000:18000"
+      - "18001:18001"
+      - "18002:18002"
+      - "18003:18003"
+    depends_on:
+      - sw-s3
+      - kckc
+      - pax_api
+      - pax_admin
+  
+  sw-mt:
+    profiles:
+      - sw
+      - api
+    image: chrislusf/seaweedfs:latest
+    container_name: pax__services__sw_master
+    hostname: pax-sw-master
+    command: master
+
+  sw-vl:
+    profiles:
+      - sw
+      - api
+    image: chrislusf/seaweedfs:latest
+    container_name: pax__services__sw_volume
+    hostname: pax-sw-volume
+    command: volume -mserver=sw-mt:9333 -dir=/data
+    depends_on:
+      - sw-mt
+    volumes:
+      - sw_vl:/data
+
+  sw-fl:
+    profiles:
+      - sw
+      - api
+    image: chrislusf/seaweedfs:latest
+    container_name: pax__services__sw_filer
+    hostname: pax-sw-filer
+    command: filer -master=sw-mt:9333
+    depends_on:
+      - sw-mt
+
+  sw-s3:
+    profiles:
+      - sw
+      - api
+    image: chrislusf/seaweedfs:latest
+    container_name: pax__services__sw_s3
+    hostname: pax-sw-s3
+    command: s3 -filer=sw-fl:8888
+    environment:
+      - AWS_ACCESS_KEY_ID=FILE_S3_KEY
+      - AWS_SECRET_ACCESS_KEY=SECRET33
+    depends_on:
+      - sw-fl
+  pgdb:
+    image: ghcr.io/payamax/pgxdb-go:${TAG}
+    profiles:
+      - pg
+      - kc
+      - api
+    build:
+      context: ./Postgres/Engine/
+      dockerfile: Dockerfile
+      args:
+        PG_EG_VER: ${PG_EG_VER}
+        PG_FW_VER: ${PG_FW_VER}
+        PG_PG_USR: ${PG_PG_USR}
+        PG_PG_PWD: ${PG_PG_PWD}
+        PG_PG_DB: ${PG_PG_DB}
+        PG_PAX_OWNER_PWD: ${PG_PAX_OWNER_PWD}
+        PG_PAX_DDL_FW_PWD: ${PG_PAX_DDL_FW_PWD}
+        PG_PAX_DML_API_PWD: ${PG_PAX_DML_API_PWD}
+        PG_KC_OWNER_PWD: ${PG_KC_OWNER_PWD}
+    container_name: pax__services__pg_eg
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  pgui:
+    image: ghcr.io/payamax/pgxui-go:${TAG}
+    profiles:
+      - pg
+      - kc
+      - api
+    build:
+      context: ./Postgres/UI/
+      dockerfile: Dockerfile
+      args:
+        PG_MG_VER: ${PG_MG_VER}
+        PG_MG_EMAIL: ${PG_MG_EMAIL}
+        PG_MG_PWD: ${PG_MG_PWD}
+        PG_PG_PWD: ${PG_PG_PWD}
+        PG_PAX_OWNER_PWD: ${PG_PAX_OWNER_PWD}
+        PG_PAX_DDL_FW_PWD: ${PG_PAX_DDL_FW_PWD}
+        PG_PAX_DML_API_PWD: ${PG_PAX_DML_API_PWD}
+        PG_KC_OWNER_PWD: ${PG_KC_OWNER_PWD}
+    container_name: pax__services__pg_mg
+    restart: always
+    ports:
+      - "18102:80"
+    depends_on:
+      pgdb:
+        condition: service_healthy
+  kckc:
+    image: ghcr.io/payamax/kcxkc-go:${TAG}
+    profiles:
+      - kc
+      - api
+    build:
+      context: ./KeyCloak/
+      dockerfile: Dockerfile
+      args:
+        KC_EG_VER: ${KC_EG_VER}
+        PG_KC_OWNER_PWD: ${PG_KC_OWNER_PWD}
+        KC_ADMIN_PWD: ${KC_ADMIN_PWD}
+    container_name: pax__services__kc_eg
+    hostname: kc
+    restart: always
+    ports:
+      - "18103:8080"
+    depends_on:
+      pgdb:
+        condition: service_healthy
+  oseg:
+    image: ghcr.io/payamax/osxeg-go:${TAG}
+    profiles:
+      - os
+      - api
+    build:
+      context: ./OpenSearch/Engine/
+      dockerfile: Dockerfile
+      args:
+        OS_EG_VER: ${OS_EG_VER}
+        OS_EG_PWD: ${OS_EG_PWD}
+    container_name: pax__services__os_eg
+    restart: always
+    depends_on:
+      pgdb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-u", "admin:${OS_EG_PWD}", "-k", "https://localhost:9200",]
+      interval: 30s
+      timeout: 10s
+      retries: 12
+      start_period: 60s
+  osui:
+    image: ghcr.io/payamax/osxui-go:${TAG}
+    profiles:
+      - os
+      - api
+    build:
+      context: ./OpenSearch/UI/
+      dockerfile: Dockerfile
+      args:
+        OS_UI_VER: ${OS_UI_VER}
+        OS_EG_PWD: ${OS_EG_PWD}
+        OS_EG_URL: ${OS_EG_URL}
+    container_name: pax__services__os_ui
+    restart: always
+    depends_on:
+      oseg:
+        condition: service_healthy
+volumes:
+  sw_vl:
+    name: pax__services__sw_vl

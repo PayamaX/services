@@ -1,0 +1,40 @@
+param(
+    [string]$c
+)
+
+Clear-Host
+
+. "$PSScriptRoot\compose.tag.ps1"
+
+# Get container name
+if ($PSBoundParameters.ContainsKey('c')) {
+    $container = $c
+}
+else {
+    $container = Read-Host "Enter container name (of leave empty to build all)"
+}
+
+Copy-Item .\+env .env -Force
+./OpenSearch/Engine/scripts/build-certificates.ps1
+Copy-Item .tls ./FaraBank/Api/ -Recurse -Force
+Copy-Item .tls ./OpenSearch/Engine/ -Recurse -Force
+Copy-Item .tls ./OpenSearch/UI/ -Recurse -Force
+
+$env:PAX_IMAGES_SUFFIX = "local"
+
+$env:KC_URL = $env:PAX_AUTH_REALM_URL -replace '/realms/[^/]+$', ''
+$env:KC_REALM = $env:PAX_AUTH_REALM_URL -replace '^.*/realms/', ''
+
+Write-Host "KC_URL: $env:KC_URL"
+Write-Host "KC_REALM: $env:KC_REALM"
+
+if ($container) {
+	Write-Host "container $container"
+    docker compose --profile api -f compose.build.yml up -d --build $container
+}
+else {
+	Write-Host "No container"
+    docker compose --profile api -f compose.build.yml down -v
+    docker compose --profile api -f compose.build.yml build --no-cache
+    docker compose --profile api -f compose.build.yml up -d
+}

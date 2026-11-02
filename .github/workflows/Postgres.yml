@@ -1,0 +1,84 @@
+name: PostgreSQL
+
+on:
+  push:
+    paths:
+      - Postgres/**
+      - .github/workflows/Postgres.yml
+      - '\+env'
+      - docker.tag
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Load +env
+        run: |
+          cat +env >> $GITHUB_ENV
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Lowercase repository owner
+        run: |
+          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Push?
+        run: echo ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Resolve TAG
+        run: bash .github/scripts/tag.sh
+
+      - name: Build Postgres Engine
+        uses: docker/build-push-action@v7
+        with:
+          context: ./Postgres/Engine
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_MODE=CI
+            PG_EG_VER=${{ env.PG_EG_VER }}
+            PG_FW_VER=${{ env.PG_FW_VER }}
+            PG_PG_USR=${{ env.PG_PG_USR }}
+            PG_PG_PWD=${{ env.PG_PG_PWD }}
+            PG_PG_DB=${{ env.PG_PG_DB }}
+            PG_FB_OWNER_PWD=${{ env.PG_FB_OWNER_PWD }}
+            PG_FB_DDL_FW_PWD=${{ env.PG_FB_DDL_FW_PWD }}
+            PG_FB_DML_API_PWD=${{ env.PG_FB_DML_API_PWD }}
+            PG_KC_OWNER_PWD=${{ env.PG_KC_OWNER_PWD }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxdb-go:${{ env.TAG }}
+
+      - name: Build Postgres UI
+        uses: docker/build-push-action@v7
+        with:
+          context: ./Postgres/UI
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_MODE=CI
+            PG_MG_VER=${{ env.PG_MG_VER }}
+            PG_MG_EMAIL=${{ env.PG_MG_EMAIL }}
+            PG_MG_PWD=${{ env.PG_MG_PWD }}
+            PG_PG_PWD=${{ env.PG_PG_PWD }}
+            PG_FB_OWNER_PWD=${{ env.PG_FB_OWNER_PWD }}
+            PG_FB_DDL_FW_PWD=${{ env.PG_FB_DDL_FW_PWD }}
+            PG_FB_DML_API_PWD=${{ env.PG_FB_DML_API_PWD }}
+            PG_KC_OWNER_PWD=${{ env.PG_KC_OWNER_PWD }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxui-go:${{ env.TAG }}

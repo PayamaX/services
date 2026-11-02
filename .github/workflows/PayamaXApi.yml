@@ -1,0 +1,77 @@
+name: PayamaX Api
+
+on:
+  push:
+    paths:
+      - PayamaX/Api/**
+      - .github/workflows/PayamaXApi.yml
+      - '\+env'
+      - docker.tag
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Prepare
+        run: |
+          mkdir -p PayamaX/Api/.tls
+
+          cat > PayamaX/Api/.tls/root-ca.pem <<'EOF'
+          ${{ vars.ROOT_CA_PUB_PEM }}
+          EOF
+
+          cat > PayamaX/Api/.tls/client.pem <<'EOF'
+          ${{ vars.CLIENT_PUB_PEM }}
+          EOF
+          
+          cat > PayamaX/Api/.tls/client-key.pem <<'EOF'
+          ${{ secrets.CLIENT_KEY_PEM }}
+          EOF
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Load +env
+        run: |
+          cat +env >> $GITHUB_ENV
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Lowercase repository owner
+        run: |
+          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Push?
+        run: echo ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Resolve TAG
+        run: bash .github/scripts/tag.sh
+
+      - name: Build PayamaX Api
+        uses: docker/build-push-action@v7
+        with:
+          context: ./PayamaX/Api
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_MODE=CI
+            FB_AP_VER=${{ env.TAG }}
+            FB_IMAGES_SUFFIX=${{ env.FB_IMAGES_SUFFIX }}
+            PG_FB_DML_API_PWD=${{ env.PG_FB_DML_API_PWD }}
+            KC_PUB_REALM_URL=${{ env.KC_PUB_REALM_URL }}
+            FB_FILES_PUB_URL=${{ env.FB_FILES_PUB_URL }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ env.TAG }}

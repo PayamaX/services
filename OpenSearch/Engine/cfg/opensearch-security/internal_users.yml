@@ -1,0 +1,11 @@
+_meta:
+  type: "internalusers"
+  config_version: 2
+
+# The core administrator account
+admin:
+  hash: $2y$12$ZONGfMILkeLbUtT.7Y9koOsLrxXK/OZdc7NStc65JbfwwZ6T9ej1G
+  reserved: true
+  backend_roles:
+    - "admin"
+  description: "Root administrator user"
