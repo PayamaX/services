@@ -4,9 +4,6 @@ $branch = "$(git -C $PSScriptRoot branch --show-current)".Trim()
 if ($branch -eq "main") {
     $tag = "main"
 }
-elseif (-not [string]::IsNullOrWhiteSpace($env:TAG)) {
-    $tag = $env:TAG.Trim()
-}
 else {
     $tagFile = Join-Path $PSScriptRoot "docker.tag"
     $tagLine = $null
@@ -21,6 +18,5 @@ else {
     }
 }
 
-$env:TAG = $tag
-$env:FB_AP_VER = $tag
+$env:PAX_TAG = $tag
 Write-Host "TAG: $tag"

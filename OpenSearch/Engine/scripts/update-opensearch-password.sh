@@ -3,12 +3,12 @@ set -euo pipefail
 
 TARGET_FILE="/usr/share/opensearch/config/opensearch-security/internal_users.yml"
 
-if [ -z "${OS_EG_PWD:-}" ]; then
-    echo "OS_EG_PWD is missing"
+if [ -z "${PAX_OS_EG_PWD:-}" ]; then
+    echo "PAX_OS_EG_PWD is missing"
     exit 1
 fi
 
-PASSWORD="$OS_EG_PWD"
+PASSWORD="$PAX_OS_EG_PWD"
 
 SCORE=$(node -e "
 const zxcvbn = require('zxcvbn');

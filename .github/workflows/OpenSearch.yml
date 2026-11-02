@@ -89,8 +89,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            OS_EG_VER=${{ env.OS_EG_VER }}
-            OS_EG_PWD=${{ env.OS_EG_PWD }}
+            PAX_OS_EG_VER=${{ env.PAX_OS_EG_VER }}
+            PAX_OS_EG_PWD=${{ env.PAX_OS_EG_PWD }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/osxeg:${{ env.TAG }}
 
@@ -102,8 +102,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            OS_UI_VER=${{ env.OS_UI_VER }}
-            OS_EG_PWD=${{ env.OS_EG_PWD }}
-            OS_EG_URL=${{ env.OS_EG_URL }}
+            PAX_OS_UI_VER=${{ env.PAX_OS_UI_VER }}
+            PAX_OS_EG_PWD=${{ env.PAX_OS_EG_PWD }}
+            PAX_OS_EG_URL=${{ env.PAX_OS_EG_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/osxui:${{ env.TAG }}

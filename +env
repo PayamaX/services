@@ -24,3 +24,5 @@ PAX_API_URL=https://api:8080
 PAX_KC_URL=https://pax-sw-s3:8333
 PAX_TAG=mobile
 PAX_IMAGES_SUFFIX=dev
+PAX_JAVA_VER=25-jre
+PAX_OS_ND_VER=24-slim
