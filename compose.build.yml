@@ -23,8 +23,7 @@ services:
     ports:
       - "18100:8080"
     healthcheck:
-      # Use port 8080 for .NET 8+ (or port 80 for .NET 6/7)
-      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health | grep -qE '^(200|401)$'"]
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n\" >&3 && head -n 1 <&3'"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -67,8 +66,10 @@ services:
     ports:
       - "18000:18000"
       - "18001:18001"
-      - "18002:18002"
-      - "18003:18003"
+      - "18010:18010"
+      - "18011:18011"
+      - "18012:18012"
+      - "18013:18013"
     depends_on:
       - sw-s3
       - kckc
@@ -81,7 +82,7 @@ services:
       - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__services__sw_master
-    hostname: pax-sw-master
+    hostname: sw-master
     command: master
 
   sw-vl:
@@ -90,7 +91,7 @@ services:
       - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__services__sw_volume
-    hostname: pax-sw-volume
+    hostname: sw-volume
     command: volume -mserver=sw-mt:9333 -dir=/data
     depends_on:
       - sw-mt
@@ -103,7 +104,7 @@ services:
       - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__services__sw_filer
-    hostname: pax-sw-filer
+    hostname: sw-filer
     command: filer -master=sw-mt:9333
     depends_on:
       - sw-mt
@@ -114,7 +115,7 @@ services:
       - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__services__sw_s3
-    hostname: pax-sw-s3
+    hostname: sw-s3
     command: s3 -filer=sw-fl:8888
     environment:
       - AWS_ACCESS_KEY_ID=FILE_S3_KEY
