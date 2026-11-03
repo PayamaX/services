@@ -30,50 +30,50 @@ services:
       retries: 3
       start_period: 10s
   
-  # pax_admin:
-  #   profiles:
-  #     - api
-  #     - admin
-  #     - full
-  #   image: ghcr.io/payamax/admin-go:${PAX_TAG}
-  #   hostname: pax-admin
-  #   build:
-  #     context: ./PayamaX/Admin/
-  #     dockerfile: Dockerfile
-  #     args:
-  #       PAX_AD_VER: ${PAX_TAG}
-  #       PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
-  #       PAX_KC_URL: ${PAX_KC_URL}
-  #       PAX_KC_REALM: ${PAX_KC_REALM}
-  #       PAX_API_URL: ${PAX_API_URL}
-  #   container_name: pax__services__pax_ad
-  #   restart: always
-  #   depends_on:
-  #     pax_api:
-  #       condition: service_healthy
-  #   ports:
-  #     - "18101:80"
+  pax_admin:
+    profiles:
+      - api
+      - admin
+      - full
+    image: ghcr.io/payamax/admin-go:${PAX_TAG}
+    hostname: pax-admin
+    build:
+      context: ./PayamaX/Admin/
+      dockerfile: Dockerfile
+      args:
+        PAX_AD_VER: ${PAX_TAG}
+        PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
+        PAX_KC_URL: ${PAX_KC_URL}
+        PAX_KC_REALM: ${PAX_KC_REALM}
+        PAX_API_URL: ${PAX_API_URL}
+    container_name: pax__services__pax_ad
+    restart: always
+    depends_on:
+      pax_api:
+        condition: service_healthy
+    ports:
+      - "18101:80"
   
-  # nginx:
-  #   profiles:
-  #     - nginx
-  #     - api
-  #   build:
-  #     context: ./NGinX/
-  #     dockerfile: Dockerfile
-  #   image: ghcr.io/payamax/nginx-go:${PAX_TAG}
-  #   container_name: pax__services__nginx
-  #   hostname: pax-nginx
-  #   ports:
-  #     - "18000:18000"
-  #     - "18001:18001"
-  #     - "18002:18002"
-  #     - "18003:18003"
-  #   depends_on:
-  #     - sw-s3
-  #     - kckc
-  #     - pax_api
-  #     - pax_admin
+  nginx:
+    profiles:
+      - nginx
+      - api
+    build:
+      context: ./NGinX/
+      dockerfile: Dockerfile
+    image: ghcr.io/payamax/nginx-go:${PAX_TAG}
+    container_name: pax__services__nginx
+    hostname: pax-nginx
+    ports:
+      - "18000:18000"
+      - "18001:18001"
+      - "18002:18002"
+      - "18003:18003"
+    depends_on:
+      - sw-s3
+      - kckc
+      - pax_api
+      - pax_admin
   
   sw-mt:
     profiles:

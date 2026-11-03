@@ -22,11 +22,11 @@ Copy-Item .tls ./OpenSearch/UI/ -Recurse -Force
 
 $env:PAX_IMAGES_SUFFIX = "local"
 
-$env:KC_URL = $env:PAX_AUTH_REALM_URL -replace '/realms/[^/]+$', ''
-$env:KC_REALM = $env:PAX_AUTH_REALM_URL -replace '^.*/realms/', ''
+$env:PAX_KC_URL = $env:PAX_AUTH_REALM_URL -replace '/realms/[^/]+$', ''
+$env:PAX_KC_REALM = $env:PAX_AUTH_REALM_URL -replace '^.*/realms/', ''
 
-Write-Host "KC_URL: $env:KC_URL"
-Write-Host "KC_REALM: $env:KC_REALM"
+Write-Host "PAX_KC_URL: $env:PAX_KC_URL"
+Write-Host "PAX_KC_REALM: $env:PAX_KC_REALM"
 
 if ($container) {
 	Write-Host "container $container"
