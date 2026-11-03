@@ -4,7 +4,8 @@ param(
 
 Clear-Host
 
-. "$PSScriptRoot\compose.tag.ps1"
+$envNames = @( & (Join-Path $PSScriptRoot "env.ps1") )
+& (Join-Path $PSScriptRoot "tag.ps1")
 
 # Get container name
 if ($PSBoundParameters.ContainsKey('c')) {
