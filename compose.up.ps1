@@ -4,8 +4,7 @@ param(
 
 Clear-Host
 
-$envNames = @( & (Join-Path $PSScriptRoot "env.ps1") )
-& (Join-Path $PSScriptRoot "tag.ps1")
+@( & (Join-Path $PSScriptRoot "env.ps1") ) & (Join-Path $PSScriptRoot "tag.ps1")
 
 # Get container name
 if ($PSBoundParameters.ContainsKey('c')) {
@@ -28,6 +27,7 @@ $env:PAX_KC_REALM = $env:PAX_AUTH_REALM_URL -replace '^.*/realms/', ''
 
 Write-Host "PAX_KC_URL: $env:PAX_KC_URL"
 Write-Host "PAX_KC_REALM: $env:PAX_KC_REALM"
+Write-Host "PAX_AUTH_REALM_URL: $env:PAX_AUTH_REALM_URL"
 
 if ($container) {
 	Write-Host "container $container"

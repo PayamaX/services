@@ -2,7 +2,7 @@ ARG PAX_KC_EG_VER
 FROM quay.io/keycloak/keycloak:${PAX_KC_EG_VER}
 
 # Copy realms
-COPY import/fb-realm.json /opt/keycloak/data/import/fb-realm.json
+COPY import/pax.json /opt/keycloak/data/import/pax.json
 
 ARG PAX_PG_KC_OWNER_PWD
 RUN test -n "${PAX_PG_KC_OWNER_PWD}" && echo "PAX_PG_KC_OWNER_PWD is `${PAX_PG_KC_OWNER_PWD}`"

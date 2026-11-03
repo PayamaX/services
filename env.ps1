@@ -24,6 +24,10 @@ foreach ($rawLine in Get-Content -LiteralPath $envFile) {
         $value = $value.Substring(1, $value.Length - 2)
     }
 
+    if ($null -ne [Environment]::GetEnvironmentVariable($name)) {
+        continue
+    }
+
     Set-Item -Path "Env:$name" -Value $value
     $names += $name
 }

@@ -11,7 +11,7 @@ services:
         PAX_AP_VER: ${PAX_TAG}
         PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
         PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
-        PAX_KC_PUB_REALM_URL: ${PAX_AUTH_REALM_URL}
+        PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
         PAX_FILES_PUB_URL: ${PAX_FILES_PUB_URL}
     container_name: pax__services__pax_ap
     restart: always

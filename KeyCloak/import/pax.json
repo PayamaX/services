@@ -27,9 +27,9 @@
   "oauth2DevicePollingInterval" : 5,
   "enabled" : true,
   "sslRequired" : "external",
-  "registrationAllowed" : false,
-  "registrationEmailAsUsername" : false,
-  "rememberMe" : false,
+  "registrationAllowed" : true,
+  "registrationEmailAsUsername" : true,
+  "rememberMe" : true,
   "verifyEmail" : false,
   "loginWithEmailAllowed" : true,
   "duplicateEmailsAllowed" : false,
@@ -181,7 +181,7 @@
         "composite" : true,
         "composites" : {
           "client" : {
-            "realm-management" : [ "view-events", "view-clients", "query-clients", "view-users", "manage-events", "query-groups", "view-realm", "query-realms", "query-users", "view-authorization", "impersonation", "manage-identity-providers", "manage-authorization", "manage-realm", "manage-clients", "create-client", "manage-users", "view-identity-providers" ]
+            "realm-management" : [ "view-events", "view-clients", "query-clients", "view-users", "query-groups", "manage-events", "view-realm", "query-realms", "query-users", "impersonation", "view-authorization", "manage-authorization", "manage-identity-providers", "manage-clients", "manage-realm", "create-client", "manage-users", "view-identity-providers" ]
           }
         },
         "clientRole" : true,
@@ -245,7 +245,7 @@
         "attributes" : { }
       } ],
       "security-admin-console" : [ ],
-      "Swagger" : [ {
+      "SwaggerUI" : [ {
         "id" : "20e84ab1-df86-4a53-9338-92a6c2c56c78",
         "name" : "Manager",
         "description" : "",
@@ -409,6 +409,55 @@
   "webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister" : false,
   "webAuthnPolicyPasswordlessAcceptableAaguids" : [ ],
   "webAuthnPolicyPasswordlessExtraOrigins" : [ ],
+  "users" : [ {
+    "id" : "b4febc67-a0d7-416b-a383-27cd83266d83",
+    "createdTimestamp" : 1793721349246,
+    "username" : "admin@mwc.ir",
+    "enabled" : true,
+    "totp" : false,
+    "emailVerified" : true,
+    "email" : "admin@mwc.ir",
+    "credentials" : [ {
+      "id" : "e3acecae-83a0-4c84-94d8-5fdcf54b89a4",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1793721363540,
+      "secretData" : "{\"value\":\"HaChygGh50Fh0h9p6JRfg7hv5IIuJ5CIjOzib+sJnDE=\",\"salt\":\"bx2fnlmoYY8Al+PVcNp3sg==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":27500,\"algorithm\":\"pbkdf2-sha256\",\"additionalParameters\":{}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-pax" ],
+    "clientRoles" : {
+      "Admin" : [ "Manager" ]
+    },
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "29423264-0c89-425d-b270-7a4d581020bd",
+    "createdTimestamp" : 1793721197677,
+    "username" : "user@mwc.ir",
+    "enabled" : true,
+    "totp" : false,
+    "emailVerified" : true,
+    "email" : "user@mwc.ir",
+    "credentials" : [ {
+      "id" : "4957fe3f-8986-4f64-899f-05b4def2b45e",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1793721215325,
+      "secretData" : "{\"value\":\"J8RJTJcg9uUB3ateNqwXjspYSavzncM+zcBS4ZhXvCE=\",\"salt\":\"pctofWoQThZNCHWhq4PHPw==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":27500,\"algorithm\":\"pbkdf2-sha256\",\"additionalParameters\":{}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-pax" ],
+    "clientRoles" : {
+      "Android" : [ "User" ]
+    },
+    "notBefore" : 0,
+    "groups" : [ ]
+  } ],
   "scopeMappings" : [ {
     "clientScope" : "offline_access",
     "roles" : [ "offline_access" ]
@@ -514,9 +563,10 @@
     "protocol" : "openid-connect",
     "attributes" : {
       "oidc.ciba.grant.enabled" : "false",
-      "oauth2.device.authorization.grant.enabled" : "false",
-      "display.on.consent.screen" : "false",
       "backchannel.logout.session.required" : "true",
+      "post.logout.redirect.uris" : "+",
+      "display.on.consent.screen" : "false",
+      "oauth2.device.authorization.grant.enabled" : "false",
       "backchannel.logout.revoke.offline.tokens" : "false"
     },
     "authenticationFlowBindingOverrides" : { },
@@ -544,7 +594,9 @@
     "publicClient" : true,
     "frontchannelLogout" : false,
     "protocol" : "openid-connect",
-    "attributes" : { },
+    "attributes" : {
+      "post.logout.redirect.uris" : "+"
+    },
     "authenticationFlowBindingOverrides" : { },
     "fullScopeAllowed" : false,
     "nodeReRegistrationTimeout" : 0,
@@ -606,7 +658,9 @@
     "publicClient" : false,
     "frontchannelLogout" : false,
     "protocol" : "openid-connect",
-    "attributes" : { },
+    "attributes" : {
+      "post.logout.redirect.uris" : "+"
+    },
     "authenticationFlowBindingOverrides" : { },
     "fullScopeAllowed" : false,
     "nodeReRegistrationTimeout" : 0,
@@ -632,7 +686,9 @@
     "publicClient" : false,
     "frontchannelLogout" : false,
     "protocol" : "openid-connect",
-    "attributes" : { },
+    "attributes" : {
+      "post.logout.redirect.uris" : "+"
+    },
     "authenticationFlowBindingOverrides" : { },
     "fullScopeAllowed" : false,
     "nodeReRegistrationTimeout" : 0,
@@ -687,7 +743,7 @@
     "optionalClientScopes" : [ "address", "phone", "offline_access", "microprofile-jwt" ]
   }, {
     "id" : "b5cba1f3-40be-4924-9fab-24a68dd8fe7c",
-    "clientId" : "Swagger",
+    "clientId" : "SwaggerUI",
     "name" : "",
     "description" : "",
     "rootUrl" : "",
@@ -697,7 +753,7 @@
     "enabled" : true,
     "alwaysDisplayInConsole" : false,
     "clientAuthenticatorType" : "client-secret",
-    "redirectUris" : [ "https://winapi.mwc.ir/swagger/oauth2-redirect.html", "https://macapi.mwc.ir/swagger/oauth2-redirect.html" ],
+    "redirectUris" : [ "https://winapi.mwc.ir/swagger-ui/oauth2-redirect.html", "https://macapi.mwc.ir/swagger-ui/oauth2-redirect.html" ],
     "webOrigins" : [ "https://winapi.mwc.ir", "https://macapi.mwc.ir" ],
     "notBefore" : 0,
     "bearerOnly" : false,
@@ -711,8 +767,10 @@
     "protocol" : "openid-connect",
     "attributes" : {
       "oidc.ciba.grant.enabled" : "false",
-      "oauth2.device.authorization.grant.enabled" : "false",
       "backchannel.logout.session.required" : "true",
+      "post.logout.redirect.uris" : "+",
+      "display.on.consent.screen" : "false",
+      "oauth2.device.authorization.grant.enabled" : "false",
       "backchannel.logout.revoke.offline.tokens" : "false"
     },
     "authenticationFlowBindingOverrides" : { },
@@ -739,6 +797,7 @@
       "config" : {
         "introspection.token.claim" : "true",
         "multivalued" : "true",
+        "userinfo.token.claim" : "true",
         "user.attribute" : "foo",
         "id.token.claim" : "true",
         "access.token.claim" : "true",
@@ -779,7 +838,8 @@
       "config" : {
         "id.token.claim" : "true",
         "introspection.token.claim" : "true",
-        "access.token.claim" : "true"
+        "access.token.claim" : "true",
+        "userinfo.token.claim" : "true"
       }
     } ]
   }, {
@@ -1291,7 +1351,7 @@
       "subType" : "anonymous",
       "subComponents" : { },
       "config" : {
-        "allowed-protocol-mapper-types" : [ "oidc-sha256-pairwise-sub-mapper", "saml-user-attribute-mapper", "oidc-usermodel-attribute-mapper", "oidc-usermodel-property-mapper", "saml-role-list-mapper", "saml-user-property-mapper", "oidc-address-mapper", "oidc-full-name-mapper" ]
+        "allowed-protocol-mapper-types" : [ "oidc-usermodel-property-mapper", "oidc-address-mapper", "oidc-full-name-mapper", "oidc-sha256-pairwise-sub-mapper", "saml-user-property-mapper", "saml-user-attribute-mapper", "oidc-usermodel-attribute-mapper", "saml-role-list-mapper" ]
       }
     }, {
       "id" : "418fd1f9-0589-455a-b183-daee36d0b070",
@@ -1300,7 +1360,7 @@
       "subType" : "authenticated",
       "subComponents" : { },
       "config" : {
-        "allowed-protocol-mapper-types" : [ "saml-role-list-mapper", "oidc-sha256-pairwise-sub-mapper", "saml-user-attribute-mapper", "oidc-usermodel-property-mapper", "oidc-full-name-mapper", "oidc-usermodel-attribute-mapper", "saml-user-property-mapper", "oidc-address-mapper" ]
+        "allowed-protocol-mapper-types" : [ "oidc-sha256-pairwise-sub-mapper", "oidc-usermodel-attribute-mapper", "oidc-usermodel-property-mapper", "oidc-full-name-mapper", "saml-user-attribute-mapper", "saml-role-list-mapper", "oidc-address-mapper", "saml-user-property-mapper" ]
       }
     } ],
     "org.keycloak.keys.KeyProvider" : [ {
@@ -1883,8 +1943,12 @@
     "cibaExpiresIn" : "120",
     "cibaAuthRequestedUserHint" : "login_hint",
     "oauth2DeviceCodeLifespan" : "600",
+    "clientOfflineSessionMaxLifespan" : "0",
     "oauth2DevicePollingInterval" : "5",
+    "clientSessionIdleTimeout" : "0",
     "parRequestUriLifespan" : "60",
+    "clientSessionMaxLifespan" : "0",
+    "clientOfflineSessionIdleTimeout" : "0",
     "cibaInterval" : "5",
     "realmReusableOtpCode" : "false"
   },
