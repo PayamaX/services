@@ -16,7 +16,7 @@ else {
 
 Copy-Item .\+env .env -Force
 ./OpenSearch/Engine/scripts/build-certificates.ps1
-Copy-Item .tls ./FaraBank/Api/ -Recurse -Force
+Copy-Item .tls ./PayamaX/Api/ -Recurse -Force
 Copy-Item .tls ./OpenSearch/Engine/ -Recurse -Force
 Copy-Item .tls ./OpenSearch/UI/ -Recurse -Force
 

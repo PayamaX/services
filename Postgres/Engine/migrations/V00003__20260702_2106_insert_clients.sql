@@ -87,33 +87,3 @@ UPDATE public.clients SET latest_version_id = 12 WHERE id= 12;
 INSERT INTO public.file_patterns
 	(id, version, created, updated, key, entity_type, property_name, extensions, max_length, authorization_expression, download_mode, global_id, sync_forced)
 	VALUES (1, 1, now(), now(), 'BankEnterpriseEntity.Logo', 'BankEnterpriseEntity', 'Logo', 'jpg|jpeg|png|gif|webp|bmp|avif|apng|tif|tiff|jfif|heic|heif|jxl', 10*1000*1000, '', 'Direct', gen_random_uuid(), false);
-
-INSERT INTO public.bank_enterprises(
-	id, version, created, updated, name, bic, logo_id, order_index, global_id, sync_forced)
-	VALUES (1, 1, now(), now(), 'FaraBank', 'BIC', null, 1, gen_random_uuid(), false);
-
-INSERT INTO public.currencies
-	(id, version, created, updated, key, enabled, flag, symbol, order_index, global_id, sync_forced)
-VALUES 
-	(6, 1, now(), now(), 'CNY', true, '🇨🇳', '¥', 6, gen_random_uuid(), false),
-	(5, 1, now(), now(), 'JPY', true, '🇯🇵', '¥', 5, gen_random_uuid(), false),
-	(4, 1, now(), now(), 'GBP', true, '🇬🇧', '£', 4, gen_random_uuid(), false),
-	(3, 1, now(), now(), 'EUR', true, '🇪🇺', '€', 3, gen_random_uuid(), false),
-	(2, 1, now(), now(), 'USD', true, '🇺🇸', '$', 2, gen_random_uuid(), false),
-	(1, 1, now(), now(), 'IRR', true, '🇮🇷', '﷼', 1, gen_random_uuid(), false);
-
-INSERT INTO public.localized_resources (
-    id, version, created, updated, entity_class, entity_global_id,
-    key, culture, value, global_id, sync_forced
-)
-SELECT
-    v.id, 1, now(), now(), 'Currency', c.global_id, 'Name', 'en-US', v.name, gen_random_uuid(), false
-FROM (VALUES
-    (6, 'CNY', 'Chinese Yuan'),
-    (5, 'JPY', 'Japanese Yen'),
-    (4, 'GBP', 'British Pound'),
-    (3, 'EUR', 'Euro'),
-    (2, 'USD', 'US Dollar'),
-    (1, 'IRR', 'Iranian Rial')
-) AS v(id, key, name)
-JOIN public.currencies c ON c.key = v.key;
