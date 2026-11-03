@@ -246,16 +246,16 @@
       } ],
       "security-admin-console" : [ ],
       "SwaggerUI" : [ {
-        "id" : "20e84ab1-df86-4a53-9338-92a6c2c56c78",
-        "name" : "Manager",
+        "id" : "b651d72c-8704-4651-b696-111adec59ef6",
+        "name" : "User",
         "description" : "",
         "composite" : false,
         "clientRole" : true,
         "containerId" : "b5cba1f3-40be-4924-9fab-24a68dd8fe7c",
         "attributes" : { }
       }, {
-        "id" : "b651d72c-8704-4651-b696-111adec59ef6",
-        "name" : "User",
+        "id" : "c9cdc8b2-f1a8-497d-9a1c-db3a5589c9fe",
+        "name" : "Developer",
         "description" : "",
         "composite" : false,
         "clientRole" : true,
@@ -265,8 +265,8 @@
       "admin-cli" : [ ],
       "account-console" : [ ],
       "Admin" : [ {
-        "id" : "68d7c28b-c3a2-4727-b3b3-5e67db04963f",
-        "name" : "Manager",
+        "id" : "d3e04e93-6126-42cb-b8e0-89dfb1e0e43e",
+        "name" : "Administrator",
         "description" : "",
         "composite" : false,
         "clientRole" : true,
@@ -412,11 +412,11 @@
   "users" : [ {
     "id" : "b4febc67-a0d7-416b-a383-27cd83266d83",
     "createdTimestamp" : 1793721349246,
-    "username" : "admin@mwc.ir",
+    "username" : "admin@pax.ir",
     "enabled" : true,
     "totp" : false,
     "emailVerified" : true,
-    "email" : "admin@mwc.ir",
+    "email" : "admin@pax.ir",
     "credentials" : [ {
       "id" : "e3acecae-83a0-4c84-94d8-5fdcf54b89a4",
       "type" : "password",
@@ -429,18 +429,19 @@
     "requiredActions" : [ ],
     "realmRoles" : [ "default-roles-pax" ],
     "clientRoles" : {
-      "Admin" : [ "Manager" ]
+      "SwaggerUI" : [ "Developer" ],
+      "Admin" : [ "Administrator" ]
     },
     "notBefore" : 0,
     "groups" : [ ]
   }, {
     "id" : "29423264-0c89-425d-b270-7a4d581020bd",
     "createdTimestamp" : 1793721197677,
-    "username" : "user@mwc.ir",
+    "username" : "user@pax.ir",
     "enabled" : true,
     "totp" : false,
     "emailVerified" : true,
-    "email" : "user@mwc.ir",
+    "email" : "user@pax.ir",
     "credentials" : [ {
       "id" : "4957fe3f-8986-4f64-899f-05b4def2b45e",
       "type" : "password",
@@ -549,8 +550,8 @@
     "enabled" : true,
     "alwaysDisplayInConsole" : false,
     "clientAuthenticatorType" : "client-secret",
-    "redirectUris" : [ "https://macad.mwc.ir/auth/callback", "https://winad.mwc.ir/auth/callback" ],
-    "webOrigins" : [ "https://winad.mwc.ir", "https://macad.mwc.ir" ],
+    "redirectUris" : [ "https://winad.gymbo.ir/auth/callback", "https://macad.gymbo.ir/auth/callback" ],
+    "webOrigins" : [ "https://winad.gymbo.ir", "https://macad.gymbo.ir" ],
     "notBefore" : 0,
     "bearerOnly" : false,
     "consentRequired" : false,
@@ -753,8 +754,8 @@
     "enabled" : true,
     "alwaysDisplayInConsole" : false,
     "clientAuthenticatorType" : "client-secret",
-    "redirectUris" : [ "https://winapi.mwc.ir/swagger-ui/oauth2-redirect.html", "https://macapi.mwc.ir/swagger-ui/oauth2-redirect.html" ],
-    "webOrigins" : [ "https://winapi.mwc.ir", "https://macapi.mwc.ir" ],
+    "redirectUris" : [ "https://macapi.gymbo.ir/swagger-ui/oauth2-redirect.html", "https://winapi.gymbo.ir/swagger-ui/oauth2-redirect.html" ],
+    "webOrigins" : [ "https://winapi.gymbo.ir", "https://macapi.gymbo.ir" ],
     "notBefore" : 0,
     "bearerOnly" : false,
     "consentRequired" : false,
