@@ -210,7 +210,7 @@ services:
       args:
         PAX_OS_EG_VER: ${PAX_OS_EG_VER}
         PAX_OS_EG_PWD: ${PAX_OS_EG_PWD}
-        PAX_OS_ND_VER: ${PAX_OS_ND_VER}
+        PAX_ND_VER: ${PAX_ND_VER}
     container_name: pax__services__os_eg
     restart: always
     depends_on:

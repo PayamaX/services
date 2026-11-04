@@ -18,7 +18,7 @@ ENV OAUTH2_PUBLIC_REALM_URL=${PAX_AUTH_REALM_URL}
 ENV OAUTH2_PRIVATE_REALM_URL="http://kc:8080/realms/pax"
 ENV OAUTH2_HEALTH_URL="http://kc:8080/health/ready"
 ENV OAUTH2_CLIENT_ID="SwaggerUI"
-ENV OAUTH2_issuers=${PAX_AUTH_REALM_URL}
+ENV OAUTH2_ISSUERS[0]=${PAX_AUTH_REALM_URL}
 
 COPY ./.tls/root-ca.pem /usr/share/opensearch/config/root-ca.pem
 COPY ./.tls/client.pem /usr/share/opensearch/config/client.pem

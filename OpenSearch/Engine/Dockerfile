@@ -1,6 +1,6 @@
 ARG PAX_OS_EG_VER
-ARG PAX_OS_ND_VER
-FROM node:${PAX_OS_ND_VER} AS node-source
+ARG PAX_ND_VER
+FROM node:${PAX_ND_VER} AS node-source
 RUN npm install -g zxcvbn
 
 FROM opensearchproject/opensearch:${PAX_OS_EG_VER}
