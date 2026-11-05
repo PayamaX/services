@@ -56,6 +56,9 @@ jobs:
             PAX_PG_FW_VER=${{ env.PAX_PG_FW_VER }}
             PAX_PG_PG_USR=${{ env.PAX_PG_PG_USR }}
             PAX_PG_PG_PWD=${{ env.PAX_PG_PG_PWD }}
+            PAX_PG_PAX_OWNER_PWD=${{ env.PAX_PG_PAX_OWNER_PWD }}
+            PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
+            PAX_PG_PAX_DML_API_PWD=${{ env.PAX_PG_PAX_DML_API_PWD }}
             PAX_PG_PG_DB=${{ env.PAX_PG_PG_DB }}
             PAX_PG_FB_OWNER_PWD=${{ env.PAX_PG_FB_OWNER_PWD }}
             PAX_PG_FB_DDL_FW_PWD=${{ env.PAX_PG_FB_DDL_FW_PWD }}
@@ -76,9 +79,9 @@ jobs:
             PAX_PG_MG_EMAIL=${{ env.PAX_PG_MG_EMAIL }}
             PAX_PG_MG_PWD=${{ env.PAX_PG_MG_PWD }}
             PAX_PG_PG_PWD=${{ env.PAX_PG_PG_PWD }}
-            PAX_PG_PAX_OWNER_PWD=${{ env.PAX_PG_FB_OWNER_PWD }}
-            PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_FB_DDL_FW_PWD }}
-            PAX_PG_PAX_DML_API_PWD=${{ env.PAX_PG_FB_DML_API_PWD }}
+            PAX_PG_PAX_OWNER_PWD=${{ env.PAX_PG_PAX_OWNER_PWD }}
+            PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
+            PAX_PG_PAX_DML_API_PWD=${{ env.PAX_PG_PAX_DML_API_PWD }}
             PAX_PG_KC_OWNER_PWD=${{ env.PAX_PG_KC_OWNER_PWD }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxui-go:${{ env.PAX_TAG }}
