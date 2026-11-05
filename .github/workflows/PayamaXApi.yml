@@ -67,11 +67,11 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            FB_AP_VER=${{ env.PAX_TAG }}
-            FB_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
-            PG_FB_DML_API_PWD=${{ env.PAX_PG_PAX_DML_API_PWD }}
+            PAX_AP_VER=${{ env.PAX_TAG }}
+            PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
+            PAX_PG_PAX_DML_API_PWD=${{ env.PAX_PG_PAX_DML_API_PWD }}
             PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
-            KC_PUB_REALM_URL=${{ env.PAX_KC_PUB_REALM_URL }}
-            FB_FILES_PUB_URL=${{ env.PAX_FILES_PUB_URL }}
+            PAX_KC_PUB_REALM_URL=${{ env.PAX_KC_PUB_REALM_URL }}
+            PAX_FILES_PUB_URL=${{ env.PAX_FILES_PUB_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ env.PAX_TAG }}
