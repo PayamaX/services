@@ -1,0 +1,1 @@
+docker compose --profile api -f compose.build.yml down -v

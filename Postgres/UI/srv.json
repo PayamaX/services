@@ -1,0 +1,64 @@
+{
+	"Servers": {
+		"1": {
+			"Name": "PG",
+			"Group": "Servers",
+			"Host": "pgdb",
+			"Port": 5432,
+			"MaintenanceDB": "postgres",
+			"Username": "pg",
+			"SSLMode": "prefer",
+			"ConnectionParameters": {
+				"passfile": "/var/lib/pgadmin/.pgpass"
+			}
+		},
+		"2": {
+			"Name": "PAX OWN",
+			"Group": "Servers",
+			"Host": "pgdb",
+			"Port": 5432,
+			"MaintenanceDB": "postgres",
+			"Username": "pax_owner",
+			"SSLMode": "prefer",
+			"ConnectionParameters": {
+				"passfile": "/var/lib/pgadmin/.pgpass"
+			}
+		},
+		"3": {
+			"Name": "PAX DDL",
+			"Group": "Servers",
+			"Host": "pgdb",
+			"Port": 5432,
+			"MaintenanceDB": "postgres",
+			"Username": "pax_ddl_fw",
+			"SSLMode": "prefer",
+			"ConnectionParameters": {
+				"passfile": "/var/lib/pgadmin/.pgpass"
+			}
+		},
+		"4": {
+			"Name": "PAX DML",
+			"Group": "Servers",
+			"Host": "pgdb",
+			"Port": 5432,
+			"MaintenanceDB": "postgres",
+			"Username": "pax_dml_api",
+			"SSLMode": "prefer",
+			"ConnectionParameters": {
+				"passfile": "/var/lib/pgadmin/.pgpass"
+			}
+		},
+		"5": {
+			"Name": "KC OWN",
+			"Group": "Servers",
+			"Host": "pgdb",
+			"Port": 5432,
+			"MaintenanceDB": "postgres",
+			"Username": "kc_owner",
+			"SSLMode": "prefer",
+			"ConnectionParameters": {
+				"passfile": "/var/lib/pgadmin/.pgpass"
+			}
+		}
+	}
+}

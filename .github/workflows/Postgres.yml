@@ -1,0 +1,87 @@
+name: PostgreSQL
+
+on:
+  push:
+    paths:
+      - Postgres/**
+      - .github/workflows/Postgres.yml
+      - '\+env'
+  workflow_dispatch:
+
+jobs:
+  build-pg:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Load +env
+        run: |
+          cat +env >> $GITHUB_ENV
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Lowercase repository owner
+        run: |
+          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Push?
+        run: echo ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Resolve PAX_TAG
+        run: bash .github/scripts/tag.sh
+
+      - name: Build Postgres Engine
+        uses: docker/build-push-action@v7
+        with:
+          context: ./Postgres/Engine
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_MODE=CI
+            PAX_PG_EG_VER=${{ env.PAX_PG_EG_VER }}
+            PAX_JRE_VER=${{ env.PAX_JRE_VER }}
+            PAX_PG_FW_VER=${{ env.PAX_PG_FW_VER }}
+            PAX_PG_PG_USR=${{ env.PAX_PG_PG_USR }}
+            PAX_PG_PG_PWD=${{ env.PAX_PG_PG_PWD }}
+            PAX_PG_PAX_OWNER_PWD=${{ env.PAX_PG_PAX_OWNER_PWD }}
+            PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
+            PAX_PG_PAX_DML_API_PWD=${{ env.PAX_PG_PAX_DML_API_PWD }}
+            PAX_PG_PG_DB=${{ env.PAX_PG_PG_DB }}
+            PAX_PG_FB_OWNER_PWD=${{ env.PAX_PG_FB_OWNER_PWD }}
+            PAX_PG_FB_DDL_FW_PWD=${{ env.PAX_PG_FB_DDL_FW_PWD }}
+            PAX_PG_FB_DML_API_PWD=${{ env.PAX_PG_FB_DML_API_PWD }}
+            PAX_PG_KC_OWNER_PWD=${{ env.PAX_PG_KC_OWNER_PWD }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxdb-go:${{ env.PAX_TAG }}
+
+      - name: Build Postgres UI
+        uses: docker/build-push-action@v7
+        with:
+          context: ./Postgres/UI
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_MODE=CI
+            PAX_PG_MG_VER=${{ env.PAX_PG_MG_VER }}
+            PAX_PG_MG_EMAIL=${{ env.PAX_PG_MG_EMAIL }}
+            PAX_PG_MG_PWD=${{ env.PAX_PG_MG_PWD }}
+            PAX_PG_PG_PWD=${{ env.PAX_PG_PG_PWD }}
+            PAX_PG_PAX_OWNER_PWD=${{ env.PAX_PG_PAX_OWNER_PWD }}
+            PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
+            PAX_PG_PAX_DML_API_PWD=${{ env.PAX_PG_PAX_DML_API_PWD }}
+            PAX_PG_KC_OWNER_PWD=${{ env.PAX_PG_KC_OWNER_PWD }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxui-go:${{ env.PAX_TAG }}

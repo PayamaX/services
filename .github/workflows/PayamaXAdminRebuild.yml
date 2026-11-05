@@ -1,0 +1,55 @@
+name: PayamaX Admin Rebuild
+
+on:
+  repository_dispatch:
+    types: [admin-image-published]
+  workflow_dispatch:
+
+jobs:
+  rebuild-admin:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Load +env
+        run: |
+          cat +env >> $GITHUB_ENV
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Lowercase repository owner
+        run: |
+          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Push?
+        run: echo ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build PayamaX Admin
+        uses: docker/build-push-action@v7
+        with:
+          context: ./PayamaX/Admin
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_MODE=CI
+            FB_AD_VER=${{ github.event.client_payload.TAG }}
+            FB_IMAGES_SUFFIX=${{ env.FB_IMAGES_SUFFIX }}
+            KC_URL=${{ env.KC_URL }}
+            KC_REALM=${{ env.KC_REALM }}
+            FB_API_URL=${{ env.FB_API_URL }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ github.event.client_payload.TAG }}

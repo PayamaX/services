@@ -1,0 +1,73 @@
+name: PayamaX Admin
+
+on:
+  push:
+    paths:
+      - PayamaX/Admin/**
+      - .github/workflows/PayamaXAdmin.yml
+      - '\+env'
+  workflow_dispatch:
+
+jobs:
+  build-admin:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Load +env
+        run: |
+          cat +env >> $GITHUB_ENV
+
+      - name: Resolve PAX_TAG
+        run: bash .github/scripts/tag.sh
+
+      - name: Set Keycloak URL and realm
+        run: |
+          if [ -z "$PAX_AUTH_REALM_URL" ]; then
+            echo "PAX_AUTH_REALM_URL is not set" >&2
+            exit 1
+          fi
+          kc_url=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|/realms/[^/]+$||')
+          kc_realm=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|^.*/realms/||')
+          echo "KC_URL=$kc_url" >> "$GITHUB_ENV"
+          echo "KC_REALM=$kc_realm" >> "$GITHUB_ENV"
+          echo "KC_URL: $kc_url"
+          echo "KC_REALM: $kc_realm"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Lowercase repository owner
+        run: |
+          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Push?
+        run: echo ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build PayamaX Admin
+        uses: docker/build-push-action@v7
+        with:
+          context: ./PayamaX/Admin
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            BUILD_MODE=CI
+            FB_AD_VER=${{ env.PAX_TAG }}
+            FB_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
+            KC_URL=${{ env.PAX_KC_URL }}
+            KC_REALM=${{ env.PAX_KC_REALM }}
+            FB_API_URL=${{ env.PAX_API_URL }}
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ env.PAX_TAG }}

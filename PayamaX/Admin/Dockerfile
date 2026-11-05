@@ -1,0 +1,19 @@
+ARG PAX_AD_VER
+ARG PAX_IMAGES_SUFFIX
+FROM ghcr.io/payamax/admin-${PAX_IMAGES_SUFFIX}:${PAX_AD_VER}
+
+ARG PAX_KC_URL
+RUN test -n "${PAX_KC_URL}" && echo "PAX_KC_URL is `${PAX_KC_URL}`"
+
+ARG PAX_KC_REALM
+RUN test -n "${PAX_KC_REALM}" && echo "PAX_KC_REALM is `${PAX_KC_REALM}`"
+
+ARG PAX_API_URL
+RUN test -n "${PAX_API_URL}" && echo "PAX_API_URL is `${PAX_API_URL}`"
+
+ENV PAX_KC_URL=${PAX_KC_URL}
+ENV PAX_KC_REALM=${PAX_KC_REALM}
+ENV PAX_API_BASE=${PAX_API_URL}
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
