@@ -71,6 +71,7 @@ jobs:
             FB_AP_VER=${{ env.TAG }}
             FB_IMAGES_SUFFIX=${{ env.FB_IMAGES_SUFFIX }}
             PG_FB_DML_API_PWD=${{ env.PG_FB_DML_API_PWD }}
+            PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
             KC_PUB_REALM_URL=${{ env.KC_PUB_REALM_URL }}
             FB_FILES_PUB_URL=${{ env.FB_FILES_PUB_URL }}
           tags: |

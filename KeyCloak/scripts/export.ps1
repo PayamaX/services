@@ -1,4 +1,4 @@
-$defaultContainer = "pax__services__kc_eg"
+$defaultContainer = "pax__svc__kc_eg"
 
 $KC_CONTAINER = Read-Host -Prompt "Enter Keycloak container name [$defaultContainer]"
 

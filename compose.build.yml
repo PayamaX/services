@@ -11,9 +11,10 @@ services:
         PAX_AP_VER: ${PAX_TAG}
         PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
         PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
+        PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
         PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
         PAX_FILES_PUB_URL: ${PAX_FILES_PUB_URL}
-    container_name: pax__services__pax_ap
+    container_name: pax__svc__pax_ap
     restart: always
     depends_on:
       pgdb:
@@ -45,7 +46,7 @@ services:
         PAX_KC_URL: ${PAX_KC_URL}
         PAX_KC_REALM: ${PAX_KC_REALM}
         PAX_API_URL: ${PAX_API_URL}
-    container_name: pax__services__pax_ad
+    container_name: pax__svc__pax_ad
     restart: always
     depends_on:
       pax_api:
@@ -61,7 +62,7 @@ services:
       context: ./NGinX/
       dockerfile: Dockerfile
     image: ghcr.io/payamax/nginx-go:${PAX_TAG}
-    container_name: pax__services__nginx
+    container_name: pax__svc__nginx
     hostname: pax-nginx
     ports:
       - "18000:18000"
@@ -81,7 +82,7 @@ services:
       - sw
       - api
     image: chrislusf/seaweedfs:latest
-    container_name: pax__services__sw_master
+    container_name: pax__svc__sw_master
     hostname: sw-master
     command: master
 
@@ -90,7 +91,7 @@ services:
       - sw
       - api
     image: chrislusf/seaweedfs:latest
-    container_name: pax__services__sw_volume
+    container_name: pax__svc__sw_volume
     hostname: sw-volume
     command: volume -mserver=sw-mt:9333 -dir=/data
     depends_on:
@@ -103,7 +104,7 @@ services:
       - sw
       - api
     image: chrislusf/seaweedfs:latest
-    container_name: pax__services__sw_filer
+    container_name: pax__svc__sw_filer
     hostname: sw-filer
     command: filer -master=sw-mt:9333
     depends_on:
@@ -114,7 +115,7 @@ services:
       - sw
       - api
     image: chrislusf/seaweedfs:latest
-    container_name: pax__services__sw_s3
+    container_name: pax__svc__sw_s3
     hostname: sw-s3
     command: s3 -filer=sw-fl:8888
     environment:
@@ -142,7 +143,7 @@ services:
         PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
         PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
         PAX_PG_KC_OWNER_PWD: ${PAX_PG_KC_OWNER_PWD}
-    container_name: pax__services__pg_eg
+    container_name: pax__svc__pg_eg
     restart: always
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
@@ -167,7 +168,7 @@ services:
         PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
         PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
         PAX_PG_KC_OWNER_PWD: ${PAX_PG_KC_OWNER_PWD}
-    container_name: pax__services__pg_mg
+    container_name: pax__svc__pg_mg
     restart: always
     ports:
       - "18102:80"
@@ -178,7 +179,7 @@ services:
 
         
   kckc:
-    image: ghcr.io/payamax/kcxkc-go:${PAX_TAG}
+    image: ghcr.io/payamax/kc-go:${PAX_TAG}
     profiles:
       - kc
       - api
@@ -189,7 +190,7 @@ services:
         PAX_KC_EG_VER: ${PAX_KC_EG_VER}
         PAX_PG_KC_OWNER_PWD: ${PAX_PG_KC_OWNER_PWD}
         PAX_KC_ADMIN_PWD: ${PAX_KC_ADMIN_PWD}
-    container_name: pax__services__kc_eg
+    container_name: pax__svc__kc_eg
     hostname: kc
     restart: always
     ports:
@@ -211,7 +212,7 @@ services:
         PAX_OS_EG_VER: ${PAX_OS_EG_VER}
         PAX_OS_EG_PWD: ${PAX_OS_EG_PWD}
         PAX_ND_VER: ${PAX_ND_VER}
-    container_name: pax__services__os_eg
+    container_name: pax__svc__os_eg
     restart: always
     depends_on:
       pgdb:
@@ -237,7 +238,7 @@ services:
         PAX_OS_UI_VER: ${PAX_OS_UI_VER}
         PAX_OS_EG_PWD: ${PAX_OS_EG_PWD}
         PAX_OS_EG_URL: ${PAX_OS_EG_URL}
-    container_name: pax__services__os_ui
+    container_name: pax__svc__os_ui
     restart: always
     depends_on:
       oseg:
@@ -246,4 +247,4 @@ services:
 
 volumes:
   sw_vl:
-    name: pax__services__sw_vl
+    name: pax__svc__sw_vl
