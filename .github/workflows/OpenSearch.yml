@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-os:
     runs-on: ubuntu-latest
 
     steps:
@@ -104,5 +104,6 @@ jobs:
             PAX_OS_UI_VER=${{ env.PAX_OS_UI_VER }}
             PAX_OS_EG_PWD=${{ env.PAX_OS_EG_PWD }}
             PAX_OS_EG_URL=${{ env.PAX_OS_EG_URL }}
+            PAX_ND_VER=${{ env.PAX_ND_VER }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/osxui:${{ env.PAX_TAG }}

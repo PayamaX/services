@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-admin:
     runs-on: ubuntu-latest
 
     steps:
@@ -35,12 +35,12 @@ jobs:
 
       - name: Set Keycloak URL and realm
         run: |
-          if [ -z "$FB_AUTH_REALM_URL" ]; then
-            echo "FB_AUTH_REALM_URL is not set" >&2
+          if [ -z "$PAX_AUTH_REALM_URL" ]; then
+            echo "PAX_AUTH_REALM_URL is not set" >&2
             exit 1
           fi
-          kc_url=$(printf '%s' "$FB_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|/realms/[^/]+$||')
-          kc_realm=$(printf '%s' "$FB_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|^.*/realms/||')
+          kc_url=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|/realms/[^/]+$||')
+          kc_realm=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|^.*/realms/||')
           echo "KC_URL=$kc_url" >> "$GITHUB_ENV"
           echo "KC_REALM=$kc_realm" >> "$GITHUB_ENV"
           echo "KC_URL: $kc_url"

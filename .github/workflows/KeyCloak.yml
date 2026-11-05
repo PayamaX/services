@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-kc:
     runs-on: ubuntu-latest
 
     steps:
@@ -51,8 +51,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            KC_EG_VER=${{ env.PAX_KC_EG_VER }}
-            PG_KC_OWNER_PWD=${{ env.PAX_PG_KC_OWNER_PWD }}
-            KC_ADMIN_PWD=${{ env.PAX_KC_ADMIN_PWD }}
+            PAX_KC_EG_VER=${{ env.PAX_KC_EG_VER }}
+            PAX_PG_KC_OWNER_PWD=${{ env.PAX_PG_KC_OWNER_PWD }}
+            PAX_KC_ADMIN_PWD=${{ env.PAX_KC_ADMIN_PWD }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/kcxkc-go:${{ env.PAX_TAG }}
