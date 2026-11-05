@@ -92,7 +92,7 @@ jobs:
             PAX_OS_EG_PWD=${{ env.PAX_OS_EG_PWD }}
             PAX_ND_VER=${{ env.PAX_ND_VER }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxeg:${{ env.PAX_TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxeg-go:${{ env.PAX_TAG }}
 
       - name: Build OpenSearch UI
         uses: docker/build-push-action@v7
@@ -106,4 +106,4 @@ jobs:
             PAX_OS_EG_PWD=${{ env.PAX_OS_EG_PWD }}
             PAX_OS_EG_URL=${{ env.PAX_OS_EG_URL }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxui:${{ env.PAX_TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxui-go:${{ env.PAX_TAG }}
