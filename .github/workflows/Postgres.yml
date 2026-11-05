@@ -6,7 +6,6 @@ on:
       - Postgres/**
       - .github/workflows/Postgres.yml
       - '\+env'
-      - docker.tag
   workflow_dispatch:
 
 jobs:
@@ -41,7 +40,7 @@ jobs:
       - name: Push?
         run: echo ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Resolve TAG
+      - name: Resolve PAX_TAG
         run: bash .github/scripts/tag.sh
 
       - name: Build Postgres Engine
@@ -52,17 +51,17 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            PG_EG_VER=${{ env.PG_EG_VER }}
-            PG_FW_VER=${{ env.PG_FW_VER }}
-            PG_PG_USR=${{ env.PG_PG_USR }}
-            PG_PG_PWD=${{ env.PG_PG_PWD }}
-            PG_PG_DB=${{ env.PG_PG_DB }}
-            PG_FB_OWNER_PWD=${{ env.PG_FB_OWNER_PWD }}
-            PG_FB_DDL_FW_PWD=${{ env.PG_FB_DDL_FW_PWD }}
-            PG_FB_DML_API_PWD=${{ env.PG_FB_DML_API_PWD }}
-            PG_KC_OWNER_PWD=${{ env.PG_KC_OWNER_PWD }}
+            PG_EG_VER=${{ env.PAX_PG_EG_VER }}
+            PG_FW_VER=${{ env.PAX_PG_FW_VER }}
+            PG_PG_USR=${{ env.PAX_PG_PG_USR }}
+            PG_PG_PWD=${{ env.PAX_PG_PG_PWD }}
+            PG_PG_DB=${{ env.PAX_PG_PG_DB }}
+            PG_FB_OWNER_PWD=${{ env.PAX_PG_FB_OWNER_PWD }}
+            PG_FB_DDL_FW_PWD=${{ env.PAX_PG_FB_DDL_FW_PWD }}
+            PG_FB_DML_API_PWD=${{ env.PAX_PG_FB_DML_API_PWD }}
+            PG_KC_OWNER_PWD=${{ env.PAX_PG_KC_OWNER_PWD }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxdb-go:${{ env.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxdb-go:${{ env.PAX_TAG }}
 
       - name: Build Postgres UI
         uses: docker/build-push-action@v7
@@ -72,13 +71,13 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            PG_MG_VER=${{ env.PG_MG_VER }}
-            PG_MG_EMAIL=${{ env.PG_MG_EMAIL }}
-            PG_MG_PWD=${{ env.PG_MG_PWD }}
-            PG_PG_PWD=${{ env.PG_PG_PWD }}
-            PG_FB_OWNER_PWD=${{ env.PG_FB_OWNER_PWD }}
-            PG_FB_DDL_FW_PWD=${{ env.PG_FB_DDL_FW_PWD }}
-            PG_FB_DML_API_PWD=${{ env.PG_FB_DML_API_PWD }}
-            PG_KC_OWNER_PWD=${{ env.PG_KC_OWNER_PWD }}
+            PG_MG_VER=${{ env.PAX_PG_MG_VER }}
+            PG_MG_EMAIL=${{ env.PAX_PG_MG_EMAIL }}
+            PG_MG_PWD=${{ env.PAX_PG_MG_PWD }}
+            PG_PG_PWD=${{ env.PAX_PG_PG_PWD }}
+            PG_FB_OWNER_PWD=${{ env.PAX_PG_FB_OWNER_PWD }}
+            PG_FB_DDL_FW_PWD=${{ env.PAX_PG_FB_DDL_FW_PWD }}
+            PG_FB_DML_API_PWD=${{ env.PAX_PG_FB_DML_API_PWD }}
+            PG_KC_OWNER_PWD=${{ env.PAX_PG_KC_OWNER_PWD }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxui-go:${{ env.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxui-go:${{ env.PAX_TAG }}

@@ -6,7 +6,6 @@ on:
       - OpenSearch/**
       - .github/workflows/OpenSearch.yml
       - '\+env'
-      - docker.tag
   workflow_dispatch:
 
 jobs:
@@ -78,7 +77,7 @@ jobs:
       - name: Push?
         run: echo ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Resolve TAG
+      - name: Resolve PAX_TAG
         run: bash .github/scripts/tag.sh
 
       - name: Build OpenSearch Engine
@@ -92,7 +91,7 @@ jobs:
             PAX_OS_EG_VER=${{ env.PAX_OS_EG_VER }}
             PAX_OS_EG_PWD=${{ env.PAX_OS_EG_PWD }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxeg:${{ env.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxeg:${{ env.PAX_TAG }}
 
       - name: Build OpenSearch UI
         uses: docker/build-push-action@v7
@@ -106,4 +105,4 @@ jobs:
             PAX_OS_EG_PWD=${{ env.PAX_OS_EG_PWD }}
             PAX_OS_EG_URL=${{ env.PAX_OS_EG_URL }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxui:${{ env.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/osxui:${{ env.PAX_TAG }}

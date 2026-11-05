@@ -6,7 +6,6 @@ on:
       - KeyCloak/**
       - .github/workflows/KeyCloak.yml
       - '\+env'
-      - docker.tag
   workflow_dispatch:
 
 jobs:
@@ -41,7 +40,7 @@ jobs:
       - name: Push?
         run: echo ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Resolve TAG
+      - name: Resolve PAX_TAG
         run: bash .github/scripts/tag.sh
 
       - name: Build KeyCloak
@@ -52,8 +51,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            KC_EG_VER=${{ env.KC_EG_VER }}
-            PG_KC_OWNER_PWD=${{ env.PG_KC_OWNER_PWD }}
-            KC_ADMIN_PWD=${{ env.KC_ADMIN_PWD }}
+            KC_EG_VER=${{ env.PAX_KC_EG_VER }}
+            PG_KC_OWNER_PWD=${{ env.PAX_PG_KC_OWNER_PWD }}
+            KC_ADMIN_PWD=${{ env.PAX_KC_ADMIN_PWD }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/kcxkc-go:${{ env.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/kcxkc-go:${{ env.PAX_TAG }}

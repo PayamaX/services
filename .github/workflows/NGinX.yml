@@ -6,7 +6,6 @@ on:
       - NGinX/**
       - .github/workflows/NGinX.yml
       - '\+env'
-      - docker.tag
   workflow_dispatch:
 
 jobs:
@@ -41,7 +40,7 @@ jobs:
       - name: Push?
         run: echo ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Resolve TAG
+      - name: Resolve PAX_TAG
         run: bash .github/scripts/tag.sh
 
       - name: Build NGinX Api
@@ -52,4 +51,4 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/nginx-go:${{ env.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/nginx-go:${{ env.PAX_TAG }}

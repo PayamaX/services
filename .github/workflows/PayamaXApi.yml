@@ -6,7 +6,6 @@ on:
       - PayamaX/Api/**
       - .github/workflows/PayamaXApi.yml
       - '\+env'
-      - docker.tag
   workflow_dispatch:
 
 jobs:
@@ -57,7 +56,7 @@ jobs:
       - name: Push?
         run: echo ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Resolve TAG
+      - name: Resolve PAX_TAG
         run: bash .github/scripts/tag.sh
 
       - name: Build PayamaX Api
@@ -68,11 +67,11 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            FB_AP_VER=${{ env.TAG }}
-            FB_IMAGES_SUFFIX=${{ env.FB_IMAGES_SUFFIX }}
-            PG_FB_DML_API_PWD=${{ env.PG_FB_DML_API_PWD }}
+            FB_AP_VER=${{ env.PAX_TAG }}
+            FB_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
+            PG_FB_DML_API_PWD=${{ env.PAX_PG_PAX_DML_API_PWD }}
             PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
-            KC_PUB_REALM_URL=${{ env.KC_PUB_REALM_URL }}
-            FB_FILES_PUB_URL=${{ env.FB_FILES_PUB_URL }}
+            KC_PUB_REALM_URL=${{ env.PAX_KC_PUB_REALM_URL }}
+            FB_FILES_PUB_URL=${{ env.PAX_FILES_PUB_URL }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ env.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ env.PAX_TAG }}
