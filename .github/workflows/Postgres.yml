@@ -52,6 +52,7 @@ jobs:
           build-args: |
             BUILD_MODE=CI
             PAX_PG_EG_VER=${{ env.PAX_PG_EG_VER }}
+            PAX_JRE_VER=${{ env.PAX_JRE_VER }}
             PAX_PG_FW_VER=${{ env.PAX_PG_FW_VER }}
             PAX_PG_PG_USR=${{ env.PAX_PG_PG_USR }}
             PAX_PG_PG_PWD=${{ env.PAX_PG_PG_PWD }}
@@ -72,7 +73,6 @@ jobs:
           build-args: |
             BUILD_MODE=CI
             PAX_PG_MG_VER=${{ env.PAX_PG_MG_VER }}
-            PAX_JRE_VER=${{ env.PAX_JRE_VER }}
             PAX_PG_MG_EMAIL=${{ env.PAX_PG_MG_EMAIL }}
             PAX_PG_MG_PWD=${{ env.PAX_PG_MG_PWD }}
             PAX_PG_PG_PWD=${{ env.PAX_PG_PG_PWD }}
