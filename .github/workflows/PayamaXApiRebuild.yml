@@ -29,8 +29,8 @@ jobs:
       - name: Create .env file
         run: cp +env .env
 
-      - name: Load .env
-        run: bash .github/scripts/env.sh
+      # - name: Load .env
+      #   run: bash .github/scripts/env.sh
 
       - name: Prepare
         run: |
@@ -79,5 +79,6 @@ jobs:
             PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
             PAX_KC_PUB_REALM_URL=${{ env.PAX_KC_PUB_REALM_URL }}
             PAX_FILES_PUB_URL=${{ env.PAX_FILES_PUB_URL }}
+            PAX_AUTH_REALM_URL=${{ env.PAX_AUTH_REALM_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ inputs.PAX_TAG }}
