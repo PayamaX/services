@@ -26,6 +26,9 @@ ENV OAUTH2_HEALTH_URL="http://kc:8080/health/ready"
 ENV OAUTH2_CLIENT_ID="SwaggerUI"
 ENV OAUTH2_ISSUERS[0]=${PAX_AUTH_REALM_URL}
 
+ENV SPRING_DATASOURCE_URL=jdbc:postgresql://pgdb:5432/pax
+ENV SPRING_FLYWAY_URL=jdbc:postgresql://pgdb:5432/pax
+
 COPY ./.tls/root-ca.pem /usr/share/opensearch/config/root-ca.pem
 COPY ./.tls/client.pem /usr/share/opensearch/config/client.pem
 COPY ./.tls/client-key.pem /usr/share/opensearch/config/client-key.pem

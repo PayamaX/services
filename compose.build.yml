@@ -97,7 +97,7 @@ services:
     depends_on:
       - sw-mt
     volumes:
-      - sw_vl:/data
+      - pax_sw_vl:/data
 
   sw-fl:
     profiles:
@@ -246,5 +246,5 @@ services:
 
 
 volumes:
-  sw_vl:
+  pax_sw_vl:
     name: pax__svc__sw_vl
