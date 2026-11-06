@@ -26,6 +26,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Create .env file
+        run: cp +env .env
+
+      - name: Load .env
+        run: bash .github/scripts/env.sh
+
       - name: Prepare
         run: |
           mkdir -p PayamaX/Api/.tls
