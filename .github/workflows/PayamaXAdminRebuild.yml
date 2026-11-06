@@ -41,8 +41,8 @@ jobs:
           fi
           kc_url=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|/realms/[^/]+$||')
           kc_realm=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|^.*/realms/||')
-          echo "KC_URL=$kc_url" >> "$GITHUB_ENV"
-          echo "KC_REALM=$kc_realm" >> "$GITHUB_ENV"
+          echo "PAX_KC_URL=$kc_url" >> "$GITHUB_ENV"
+          echo "PAX_KC_REALM=$kc_realm" >> "$GITHUB_ENV"
           echo "KC_URL: $kc_url"
           echo "KC_REALM: $kc_realm"
 
