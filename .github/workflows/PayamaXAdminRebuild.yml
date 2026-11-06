@@ -46,10 +46,10 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            FB_AD_VER=${{ github.event.client_payload.TAG }}
-            FB_IMAGES_SUFFIX=${{ env.FB_IMAGES_SUFFIX }}
-            KC_URL=${{ env.KC_URL }}
-            KC_REALM=${{ env.KC_REALM }}
-            FB_API_URL=${{ env.FB_API_URL }}
+            PAX_AD_VER=${{ github.event.client_payload.TAG }}
+            PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
+            PAX_KC_URL=${{ env.PAX_KC_URL }}
+            PAX_KC_REALM=${{ env.PAX_KC_REALM }}
+            PAX_API_URL=${{ env.PAX_API_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ github.event.client_payload.TAG }}
