@@ -4,6 +4,12 @@ on:
   repository_dispatch:
     types: [api-image-published]
   workflow_dispatch:
+    inputs:
+      PAX_TAG:
+        description: Docker image tag
+        required: true
+        type: string
+
 
 jobs:
   rebuild-api:
@@ -61,11 +67,11 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            PAX_AP_VER=${{ github.event.client_payload.TAG }}
+            PAX_AP_VER=${{ inputs.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_PAX_IMAGES_SUFFIX }}
             PAX_PG_PAX_DML_API_PWD=${{ env.PAX_PG_PAX_DML_API_PWD }}
             PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
             PAX_KC_PUB_REALM_URL=${{ env.PAX_KC_PUB_REALM_URL }}
             PAX_FILES_PUB_URL=${{ env.PAX_FILES_PUB_URL }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ github.event.client_payload.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ inputs.PAX_TAG }}

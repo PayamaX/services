@@ -4,6 +4,11 @@ on:
   repository_dispatch:
     types: [admin-image-published]
   workflow_dispatch:
+    inputs:
+      PAX_TAG:
+        description: Docker image tag
+        required: true
+        type: string
 
 jobs:
   rebuild-admin:
@@ -46,10 +51,10 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            PAX_AD_VER=${{ github.event.client_payload.TAG }}
+            PAX_AD_VER=${{ inputs.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
             PAX_KC_URL=${{ env.PAX_KC_URL }}
             PAX_KC_REALM=${{ env.PAX_KC_REALM }}
             PAX_API_URL=${{ env.PAX_API_URL }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ github.event.client_payload.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ inputs.PAX_TAG }}
