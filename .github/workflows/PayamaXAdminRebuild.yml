@@ -4,6 +4,11 @@ on:
   repository_dispatch:
     types: [admin-image-published]
   workflow_dispatch:
+    inputs:
+      PAX_TAG:
+        description: Docker image tag
+        required: true
+        type: string
 
 jobs:
   rebuild-admin:
@@ -28,6 +33,35 @@ jobs:
         run: |
           cat +env >> $GITHUB_ENV
 
+      - name: Resolve PAX_TAG
+        env:
+          PAX_TAG_INPUT: ${{ inputs.PAX_TAG }}
+          PAX_TAG_PAYLOAD: ${{ github.event.client_payload.PAX_TAG }}
+        run: |
+          if [ -n "$PAX_TAG_INPUT" ]; then
+            tag="$PAX_TAG_INPUT"
+          elif [ -n "$PAX_TAG_PAYLOAD" ]; then
+            tag="$PAX_TAG_PAYLOAD"
+          else
+            echo "PAX_TAG is missing. Set the workflow_dispatch input or repository_dispatch client_payload.PAX_TAG." >&2
+            exit 1
+          fi
+          echo "PAX_TAG=$tag" >> "$GITHUB_ENV"
+          echo "PAX_TAG=$tag"
+
+      - name: Set Keycloak URL and realm
+        run: |
+          if [ -z "$PAX_AUTH_REALM_URL" ]; then
+            echo "PAX_AUTH_REALM_URL is not set" >&2
+            exit 1
+          fi
+          kc_url=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|/realms/[^/]+$||')
+          kc_realm=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|^.*/realms/||')
+          echo "PAX_KC_URL=$kc_url" >> "$GITHUB_ENV"
+          echo "PAX_KC_REALM=$kc_realm" >> "$GITHUB_ENV"
+          echo "KC_URL: $kc_url"
+          echo "KC_REALM: $kc_realm"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -46,10 +80,10 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            FB_AD_VER=${{ github.event.client_payload.TAG }}
-            FB_IMAGES_SUFFIX=${{ env.FB_IMAGES_SUFFIX }}
-            KC_URL=${{ env.KC_URL }}
-            KC_REALM=${{ env.KC_REALM }}
-            FB_API_URL=${{ env.FB_API_URL }}
+            PAX_AD_VER=${{ env.PAX_TAG }}
+            PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
+            PAX_KC_URL=${{ env.PAX_KC_URL }}
+            PAX_KC_REALM=${{ env.PAX_KC_REALM }}
+            PAX_API_URL=${{ env.PAX_API_URL }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ github.event.client_payload.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ env.PAX_TAG }}

@@ -41,8 +41,8 @@ jobs:
           fi
           kc_url=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|/realms/[^/]+$||')
           kc_realm=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|^.*/realms/||')
-          echo "KC_URL=$kc_url" >> "$GITHUB_ENV"
-          echo "KC_REALM=$kc_realm" >> "$GITHUB_ENV"
+          echo "PAX_KC_URL=$kc_url" >> "$GITHUB_ENV"
+          echo "PAX_KC_REALM=$kc_realm" >> "$GITHUB_ENV"
           echo "KC_URL: $kc_url"
           echo "KC_REALM: $kc_realm"
 
@@ -64,10 +64,10 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            FB_AD_VER=${{ env.PAX_TAG }}
-            FB_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
-            KC_URL=${{ env.PAX_KC_URL }}
-            KC_REALM=${{ env.PAX_KC_REALM }}
-            FB_API_URL=${{ env.PAX_API_URL }}
+            PAX_AD_VER=${{ env.PAX_TAG }}
+            PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
+            PAX_KC_URL=${{ env.PAX_KC_URL }}
+            PAX_KC_REALM=${{ env.PAX_KC_REALM }}
+            PAX_API_URL=${{ env.PAX_API_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ env.PAX_TAG }}

@@ -73,5 +73,6 @@ jobs:
             PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
             PAX_KC_PUB_REALM_URL=${{ env.PAX_KC_PUB_REALM_URL }}
             PAX_FILES_PUB_URL=${{ env.PAX_FILES_PUB_URL }}
+            PAX_AUTH_REALM_URL=${{ env.PAX_AUTH_REALM_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ env.PAX_TAG }}
