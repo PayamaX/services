@@ -42,7 +42,8 @@ Write-Host "PAX_AUTH_REALM_URL: $env:PAX_AUTH_REALM_URL"
 
 if ($container) {
 	Write-Host "container $container"
-    docker compose --profile api -f compose.yml up -d --build @buildArgs $container
+    docker compose --profile api -f compose.yml build @buildArgs $container
+    docker compose --profile api -f compose.yml up -d $container
 }
 else {
 	Write-Host "No container"
