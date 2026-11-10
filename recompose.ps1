@@ -45,7 +45,9 @@ Write-Host "PAX_ADMIN_URL: $env:PAX_ADMIN_URL"
 
 if ($container) {
 	Write-Host "container $container"
-    docker compose --profile api -f compose.yml up -d --build @buildArgs $container
+    docker compose --profile api -f compose.yml build --with-dependencies @buildArgs $container
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    docker compose --profile api -f compose.yml up -d $container
 }
 else {
 	Write-Host "No container"
