@@ -4,6 +4,7 @@ services:
       - api
     image: ghcr.io/payamax/api-go:${PAX_TAG}
     hostname: pax-api
+    pull_policy: build
     build:
       context: ./PayamaX/Api/
       dockerfile: Dockerfile
@@ -14,6 +15,7 @@ services:
         PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
         PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
         PAX_FILES_PUB_URL: ${PAX_FILES_PUB_URL}
+        PAX_ADMIN_URL: ${PAX_ADMIN_URL}
     container_name: pax__svc__pax_ap
     restart: always
     depends_on:
@@ -24,12 +26,16 @@ services:
     ports:
       - "18100:8080"
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n\" >&3 && head -n 1 <&3'"]
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n\" >&3 && head -n 1 <&3'",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
-  
+
   pax_admin:
     profiles:
       - api
@@ -53,7 +59,7 @@ services:
         condition: service_healthy
     ports:
       - "18101:80"
-  
+
   nginx:
     profiles:
       - nginx
@@ -76,7 +82,7 @@ services:
       - kckc
       - pax_api
       - pax_admin
-  
+
   sw-mt:
     profiles:
       - sw
@@ -176,8 +182,6 @@ services:
       pgdb:
         condition: service_healthy
 
-
-        
   kckc:
     image: ghcr.io/payamax/kcxkc-go:${PAX_TAG}
     profiles:
@@ -199,7 +203,6 @@ services:
       pgdb:
         condition: service_healthy
 
-
   oseg:
     image: ghcr.io/payamax/osxeg-go:${PAX_TAG}
     profiles:
@@ -218,13 +221,19 @@ services:
       pgdb:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-u", "admin:${PAX_OS_EG_PWD}", "-k", "https://localhost:9200",]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-u",
+          "admin:${PAX_OS_EG_PWD}",
+          "-k",
+          "https://localhost:9200",
+        ]
       interval: 30s
       timeout: 10s
       retries: 12
       start_period: 60s
-
-
 
   osui:
     image: ghcr.io/payamax/osxui-go:${PAX_TAG}
@@ -243,7 +252,6 @@ services:
     depends_on:
       oseg:
         condition: service_healthy
-
 
 volumes:
   pax_sw_vl:
