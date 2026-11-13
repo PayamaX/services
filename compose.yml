@@ -1,7 +1,5 @@
 services:
   pax_api:
-    profiles:
-      - api
     image: ghcr.io/payamax/api-go:${PAX_TAG}
     hostname: pax-api
     pull_policy: build
@@ -64,10 +62,6 @@ services:
 =======
   
   pax_admin:
-    profiles:
-      - api
-      - admin
-      - full
     image: ghcr.io/payamax/admin-go:${PAX_TAG}
     hostname: pax-admin
     build:
@@ -89,9 +83,6 @@ services:
   
 >>>>>>> ba265ba (Uncomment and configure pax_admin service in Docker Compose)
   nginx:
-    profiles:
-      - nginx
-      - api
     build:
       context: ./NGinX/
       dockerfile: Dockerfile
@@ -117,18 +108,12 @@ services:
   
 >>>>>>> ba265ba (Uncomment and configure pax_admin service in Docker Compose)
   sw-mt:
-    profiles:
-      - sw
-      - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_master
     hostname: sw-master
     command: master
 
   sw-vl:
-    profiles:
-      - sw
-      - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_volume
     hostname: sw-volume
@@ -139,9 +124,6 @@ services:
       - pax_sw_vl:/data
 
   sw-fl:
-    profiles:
-      - sw
-      - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_filer
     hostname: sw-filer
@@ -150,9 +132,6 @@ services:
       - sw-mt
 
   sw-s3:
-    profiles:
-      - sw
-      - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_s3
     hostname: sw-s3
@@ -164,10 +143,6 @@ services:
       - sw-fl
   pgdb:
     image: ghcr.io/payamax/pgxdb-go:${PAX_TAG}
-    profiles:
-      - pg
-      - kc
-      - api
     build:
       context: ./Postgres/Engine/
       dockerfile: Dockerfile
@@ -191,10 +166,6 @@ services:
       retries: 5
   pgui:
     image: ghcr.io/payamax/pgxui-go:${PAX_TAG}
-    profiles:
-      - pg
-      - kc
-      - api
     build:
       context: ./Postgres/UI/
       dockerfile: Dockerfile
@@ -217,9 +188,6 @@ services:
 
   kckc:
     image: ghcr.io/payamax/kcxkc-go:${PAX_TAG}
-    profiles:
-      - kc
-      - api
     build:
       context: ./KeyCloak/
       dockerfile: Dockerfile
@@ -238,9 +206,6 @@ services:
 
   oseg:
     image: ghcr.io/payamax/osxeg-go:${PAX_TAG}
-    profiles:
-      - os
-      - api
     build:
       context: ./OpenSearch/Engine/
       dockerfile: Dockerfile
@@ -270,9 +235,6 @@ services:
 
   osui:
     image: ghcr.io/payamax/osxui-go:${PAX_TAG}
-    profiles:
-      - os
-      - api
     build:
       context: ./OpenSearch/UI/
       dockerfile: Dockerfile
