@@ -5,7 +5,7 @@ param(
 Clear-Host
 
 $envNames = @( & (Join-Path $PSScriptRoot "env.ps1") )
-$paxTag = & (Join-Path $PSScriptRoot "tag.ps1")
+$paxTag = & (Join-Path (Split-Path -Parent $PSScriptRoot) "scripts" "tag.ps1") -Repo $PSScriptRoot
 $savedPaxTag = $env:PAX_TAG
 $env:PAX_TAG = $paxTag
 
