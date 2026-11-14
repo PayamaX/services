@@ -5,6 +5,7 @@ on:
     paths:
       - PayamaX/Admin/**
       - .github/workflows/PayamaXAdmin.yml
+      - .github/scripts/**
       - '\+env'
   workflow_dispatch:
 

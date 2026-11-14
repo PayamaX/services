@@ -5,6 +5,7 @@ on:
     paths:
       - OpenSearch/**
       - .github/workflows/OpenSearch.yml
+      - .github/scripts/**
       - '\+env'
   workflow_dispatch:
 
@@ -35,7 +36,7 @@ jobs:
           cat > OpenSearch/UI/.tls/admin.pem <<'EOF'
           ${{ vars.ADMIN_PUB_PEM }}
           EOF
-          
+
           cat > OpenSearch/UI/.tls/admin-key.pem <<'EOF'
           ${{ secrets.ADMIN_KEY_PEM }}
           EOF
@@ -47,15 +48,15 @@ jobs:
           cat > OpenSearch/Engine/.tls/admin.pem <<'EOF'
           ${{ vars.ADMIN_PUB_PEM }}
           EOF
-          
+
           cat > OpenSearch/Engine/.tls/admin-key.pem <<'EOF'
           ${{ secrets.ADMIN_KEY_PEM }}
           EOF
-          
+
           cat > OpenSearch/Engine/.tls/node1.pem <<'EOF'
           ${{ vars.NODE1_PUB_PEM }}
           EOF
-          
+
           cat > OpenSearch/Engine/.tls/node1-key.pem <<'EOF'
           ${{ secrets.NODE1_KEY_PEM }}
           EOF

@@ -5,6 +5,7 @@ on:
     paths:
       - Postgres/**
       - .github/workflows/Postgres.yml
+      - .github/scripts/**
       - '\+env'
   workflow_dispatch:
 

@@ -5,6 +5,7 @@ on:
     paths:
       - NGinX/**
       - .github/workflows/NGinX.yml
+      - .github/scripts/**
       - '\+env'
   workflow_dispatch:
 
