@@ -5,6 +5,7 @@ on:
     paths:
       - KeyCloak/**
       - .github/workflows/KeyCloak.yml
+      - .github/scripts/**
       - '\+env'
   workflow_dispatch:
 
