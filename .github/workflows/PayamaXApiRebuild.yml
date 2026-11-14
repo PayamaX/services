@@ -72,8 +72,9 @@ jobs:
         with:
           ref: ${{ steps.services.outputs.ref }}
 
-      - name: Create .env file
-        run: cp +env .env
+      - name: Load +env
+        run: |
+          cat +env >> $GITHUB_ENV
 
       - name: Prepare
         run: |
@@ -93,10 +94,6 @@ jobs:
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
-
-      - name: Load +env
-        run: |
-          cat +env >> $GITHUB_ENV
 
       - name: Resolve PAX_TAG
         env:
@@ -121,8 +118,8 @@ jobs:
         run: |
           echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
 
-      - name: Push?
-        run: echo ${{ github.ref == 'refs/heads/main' }}
+      - name: debug
+        run: echo ${{ env.PAX_ADMIN_URL }}
 
       - name: Build PayamaX Api
         uses: docker/build-push-action@v7
