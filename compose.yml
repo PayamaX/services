@@ -160,7 +160,7 @@ services:
     container_name: pax__svc__pg_eg
     restart: always
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
+      test: ["CMD-SHELL", "pg_isready -U pg -d pax"]
       interval: 5s
       timeout: 5s
       retries: 5
