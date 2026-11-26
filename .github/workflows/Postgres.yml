@@ -97,9 +97,6 @@ jobs:
             PAX_PG_PAX_DDL_FW_PWD=${{ secrets.PAX_PG_PAX_DDL_FW_PWD }}
             PAX_PG_PAX_DML_API_PWD=${{ secrets.PAX_PG_PAX_DML_API_PWD }}
             PAX_PG_PG_DB=${{ env.PAX_PG_PG_DB }}
-            PAX_PG_PAX_OWNER_PWD=${{ secrets.PAX_PG_PAX_OWNER_PWD }}
-            PAX_PG_PAX_DDL_FW_PWD=${{ secrets.PAX_PG_PAX_DDL_FW_PWD }}
-            PAX_PG_PAX_DML_API_PWD=${{ secrets.PAX_PG_PAX_DML_API_PWD }}
             PAX_PG_KC_OWNER_PWD=${{ secrets.PAX_PG_KC_OWNER_PWD }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/pgxdb-go:${{ env.PAX_TAG }}
