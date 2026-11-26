@@ -11,7 +11,7 @@ RUN test -n "${POSTGRES_USER}" && echo "POSTGRES_USER is `${PG_PG_USR}`"
 
 ARG PAX_PG_PG_PWD
 ENV POSTGRES_PASSWORD=${PAX_PG_PG_PWD}
-RUN test -n "${POSTGRES_PASSWORD}" && echo "POSTGRES_PASSWORD is `${PG_PG_PWD}`"
+RUN test -n "${POSTGRES_PASSWORD}" && echo "PAX_PG_PG_PWD is `${PAX_PG_PG_PWD}`"
 
 ARG PAX_PG_PG_DB
 ENV POSTGRES_DB=${PAX_PG_PG_DB}
@@ -61,18 +61,18 @@ RUN echo "Migration files:" && find /migrations -type f -print
 # Initialization
 COPY pg.sh /tmp/pg.sh
 RUN envsubst '$PAX_PG_PAX_OWNER_PWD $PAX_PG_PAX_DDL_FW_PWD $PAX_PG_PAX_DML_API_PWD $PAX_PG_KC_OWNER_PWD' \
-    < /tmp/pg.sh \
-    > /docker-entrypoint-initdb.d/01-init.sh && \
-    chmod 755 /docker-entrypoint-initdb.d/01-init.sh && \
-    rm /tmp/pg.sh
+	< /tmp/pg.sh \
+	> /docker-entrypoint-initdb.d/01-init.sh && \
+	chmod 755 /docker-entrypoint-initdb.d/01-init.sh && \
+	rm /tmp/pg.sh
 
 # Flyway startup script (NOT initdb script)
 COPY fw.sh /tmp/fw.sh
 RUN envsubst '$PAX_PG_PAX_DDL_FW_PWD' \
-    < /tmp/fw.sh \
-    > /usr/local/bin/fw.sh && \
-    chmod 755 /usr/local/bin/fw.sh && \
-    rm /tmp/fw.sh
+	< /tmp/fw.sh \
+	> /usr/local/bin/fw.sh && \
+	chmod 755 /usr/local/bin/fw.sh && \
+	rm /tmp/fw.sh
 
 # Custom entrypoint
 COPY ep.sh /usr/local/bin/ep.sh
