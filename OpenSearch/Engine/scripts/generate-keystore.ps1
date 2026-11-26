@@ -1,9 +1,4 @@
-# Load .env file
-Get-Content .env | ForEach-Object {
-    if ($_ -match "^\s*([^#=]+)\s*=\s*(.*)\s*$") {
-        [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2])
-    }
-}
+& (Join-Path $PSScriptRoot "..\..\..\env.ps1") | Out-Null
 
 # Directories
 $src = ".tls"

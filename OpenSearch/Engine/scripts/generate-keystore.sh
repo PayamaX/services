@@ -1,9 +1,36 @@
 #!/bin/sh
 
-sed -i 's/\r$//' ".env"
+find_up() {
+    name="$1"
+    dir="$(pwd)"
+    while [ -n "$dir" ]; do
+        if [ -f "$dir/$name" ]; then
+            printf '%s\n' "$dir/$name"
+            return 0
+        fi
+        parent="$(dirname "$dir")"
+        if [ "$parent" = "$dir" ]; then
+            break
+        fi
+        dir="$parent"
+    done
+    return 1
+}
+
+env_file="$(find_up +env)" || {
+    echo "+env was not found" >&2
+    exit 1
+}
+secrets_file="$(find_up .secrets)" || {
+    echo ".secrets was not found" >&2
+    exit 1
+}
 
 set -a
-. ./.env
+# shellcheck disable=SC1090
+. "$env_file"
+# shellcheck disable=SC1090
+. "$secrets_file"
 set +a
 
 src=".tls"

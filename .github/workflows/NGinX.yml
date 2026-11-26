@@ -5,7 +5,6 @@ on:
     paths:
       - NGinX/**
       - .github/workflows/NGinX.yml
-      - '\+env'
   workflow_dispatch:
 
 jobs:
@@ -26,10 +25,6 @@ jobs:
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
 
-      - name: Load +env
-        run: |
-          cat +env >> $GITHUB_ENV
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -41,23 +36,59 @@ jobs:
         run: echo ${{ github.ref == 'refs/heads/main' }}
 
       - name: Check Workspace token
+        id: workspace
         env:
           WORKSPACE_REPO_TOKEN: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           if [ -z "${WORKSPACE_REPO_TOKEN}" ]; then
             echo "::error::Repository secret WORKSPACE_REPO_TOKEN is missing. Create a fine-grained PAT with contents read on PayamaX/Workspace and store it as WORKSPACE_REPO_TOKEN."
             exit 1
           fi
+          if GIT_TERMINAL_PROMPT=0 git -c "http.extraHeader=AUTHORIZATION: bearer ${WORKSPACE_REPO_TOKEN}" \
+            ls-remote --exit-code --heads "${GITHUB_SERVER_URL}/PayamaX/Workspace.git" "refs/heads/${BRANCH}" >/dev/null; then
+            ref="$BRANCH"
+          else
+            status=$?
+            if [ "$status" -eq 2 ]; then
+              ref=main
+            else
+              echo "::error::Could not look up PayamaX/Workspace branch ${BRANCH}."
+              exit "$status"
+            fi
+          fi
+          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+          echo "Workspace ref: ${ref}"
 
       - name: Checkout Workspace scripts
         uses: actions/checkout@v7
         with:
           repository: PayamaX/Workspace
-          ref: main
+          ref: ${{ steps.workspace.outputs.ref }}
           token: ${{ secrets.WORKSPACE_REPO_TOKEN }}
           path: .payamax-workspace
           persist-credentials: false
           sparse-checkout: .github/scripts
+
+      - name: Load +env
+        run: |
+          cat .payamax-workspace/+env >> $GITHUB_ENV
+
+      - name: Prepare Cloudflare token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ "${PAX_NGINX_SSL}" != "true" ]; then
+            echo "PAX_NGINX_SSL is not true; skipping Cloudflare token."
+            exit 0
+          fi
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
+            echo "::error::Repository secret CLOUDFLARE_API_TOKEN is missing."
+            exit 1
+          fi
+          mkdir -p NGinX/.cf
+          printf '%s' "${CLOUDFLARE_API_TOKEN}" | tr -d '\r\n' > NGinX/.cf/token
+          chmod 600 NGinX/.cf/token
 
       - name: Resolve PAX_TAG
         run: |
@@ -72,5 +103,6 @@ jobs:
           push: true
           platforms: linux/amd64,linux/arm64
           build-args: |
+            PAX_NGINX_SSL=${{ env.PAX_NGINX_SSL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/nginx-go:${{ env.PAX_TAG }}
