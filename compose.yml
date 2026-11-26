@@ -70,9 +70,8 @@ services:
       args:
         PAX_AD_VER: ${PAX_TAG}
         PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
-        PAX_KC_URL: ${PAX_KC_URL}
-        PAX_KC_REALM: ${PAX_KC_REALM}
         PAX_API_URL: ${PAX_API_URL}
+        PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
     container_name: pax__svc__pax_ad
     restart: always
     depends_on:
