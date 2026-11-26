@@ -37,11 +37,8 @@ try {
 
 	$env:PAX_IMAGES_SUFFIX = "local"
 
-	$env:PAX_KC_URL = $env:PAX_AUTH_REALM_URL -replace '/realms/[^/]+$', ''
-	$env:PAX_KC_REALM = $env:PAX_AUTH_REALM_URL -replace '^.*/realms/', ''
 
-	Write-Host "PAX_KC_URL: $env:PAX_KC_URL"
-	Write-Host "PAX_KC_REALM: $env:PAX_KC_REALM"
+
 	Write-Host "PAX_AUTH_REALM_URL: $env:PAX_AUTH_REALM_URL"
 	Write-Host "PAX_ADMIN_URL: $env:PAX_ADMIN_URL"
 

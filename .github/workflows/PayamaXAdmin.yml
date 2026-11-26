@@ -70,19 +70,6 @@ jobs:
           trap cleanup EXIT
           bash .payamax-workspace/.github/scripts/tag.sh
 
-      - name: Set Keycloak URL and realm
-        run: |
-          if [ -z "$PAX_AUTH_REALM_URL" ]; then
-            echo "PAX_AUTH_REALM_URL is not set" >&2
-            exit 1
-          fi
-          kc_url=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|/realms/[^/]+$||')
-          kc_realm=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|^.*/realms/||')
-          echo "PAX_KC_URL=$kc_url" >> "$GITHUB_ENV"
-          echo "PAX_KC_REALM=$kc_realm" >> "$GITHUB_ENV"
-          echo "KC_URL: $kc_url"
-          echo "KC_REALM: $kc_realm"
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -103,8 +90,7 @@ jobs:
             BUILD_MODE=CI
             PAX_AD_VER=${{ env.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
-            PAX_KC_URL=${{ env.PAX_KC_URL }}
-            PAX_KC_REALM=${{ env.PAX_KC_REALM }}
+            PAX_AUTH_REALM_URL=${{ env.PAX_AUTH_REALM_URL }}
             PAX_API_URL=${{ env.PAX_API_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ env.PAX_TAG }}
