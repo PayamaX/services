@@ -30,6 +30,7 @@
 **/node_modules
 **/npm-debug.log
 **/obj
+**/.secrets
 **/secrets.dev.yaml
 **/values.dev.yaml
 LICENSE

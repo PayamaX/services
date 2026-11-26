@@ -1,4 +1,5 @@
-& (Join-Path $PSScriptRoot "..\..\..\env.ps1") | Out-Null
+$payamax = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
+& (Join-Path $payamax "scripts\secrets.ps1") -Repo $PSScriptRoot | Out-Null
 
 # Directories
 $src = ".tls"

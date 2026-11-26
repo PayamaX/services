@@ -106,8 +106,6 @@ jobs:
             BUILD_MODE=CI
             PAX_AP_VER=${{ env.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
-            PAX_PG_PAX_DML_API_PWD=${{ secrets.PAX_PG_PAX_DML_API_PWD }}
-            PAX_PG_PAX_DDL_FW_PWD=${{ secrets.PAX_PG_PAX_DDL_FW_PWD }}
             PAX_KC_PUB_REALM_URL=${{ env.PAX_KC_PUB_REALM_URL }}
             PAX_FILES_PUB_URL=${{ env.PAX_FILES_PUB_URL }}
             PAX_AUTH_REALM_URL=${{ env.PAX_AUTH_REALM_URL }}

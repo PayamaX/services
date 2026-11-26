@@ -89,7 +89,5 @@ jobs:
           build-args: |
             BUILD_MODE=CI
             PAX_KC_EG_VER=${{ env.PAX_KC_EG_VER }}
-            PAX_PG_KC_OWNER_PWD=${{ secrets.PAX_PG_KC_OWNER_PWD }}
-            PAX_KC_ADMIN_PWD=${{ secrets.PAX_KC_ADMIN_PWD }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/kcxkc-go:${{ env.PAX_TAG }}

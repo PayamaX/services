@@ -14,10 +14,8 @@ ENV PAX_NGINX_SSL=${PAX_NGINX_SSL}
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY nginx.ssl.conf /tmp/nginx.ssl.conf
 COPY entrypoint.sh /pax-entrypoint.sh
-COPY .cf/token /etc/cloudflare.token
 RUN sed -i 's/\r$//' /pax-entrypoint.sh \
     && chmod 755 /pax-entrypoint.sh \
-    && chmod 600 /etc/cloudflare.token \
     && if [ "$PAX_NGINX_SSL" = "true" ]; then cat /tmp/nginx.ssl.conf >> /etc/nginx/conf.d/default.conf; fi \
     && rm -f /tmp/nginx.ssl.conf
 

@@ -126,7 +126,6 @@ jobs:
           build-args: |
             BUILD_MODE=CI
             PAX_OS_EG_VER=${{ env.PAX_OS_EG_VER }}
-            PAX_OS_EG_PWD=${{ secrets.PAX_OS_EG_PWD }}
             PAX_ND_VER=${{ env.PAX_ND_VER }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/osxeg-go:${{ env.PAX_TAG }}
@@ -140,7 +139,6 @@ jobs:
           build-args: |
             BUILD_MODE=CI
             PAX_OS_UI_VER=${{ env.PAX_OS_UI_VER }}
-            PAX_OS_EG_PWD=${{ secrets.PAX_OS_EG_PWD }}
             PAX_OS_EG_URL=${{ env.PAX_OS_EG_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/osxui-go:${{ env.PAX_TAG }}

@@ -48,10 +48,6 @@ if [ -z "$CURRENT_HASH" ]; then
 fi
 
 
-echo "Current hash: $CURRENT_HASH"
-echo "New hash:     $HASH"
-
-
 sed -i -E "s|^([[:space:]]*hash:).*|\1 ${HASH}|" "$TARGET_FILE"
 
 

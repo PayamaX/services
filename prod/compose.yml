@@ -45,7 +45,9 @@ services:
     hostname: pax-nginx
     environment:
       PAX_NGINX_SSL: "true"
-      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN}
+    secrets:
+      - source: cloudflare_api_token
+        target: /etc/cloudflare.token
     volumes:
       - pax_letsencrypt:/etc/letsencrypt
       - pax_letsencrypt_lib:/var/lib/letsencrypt
@@ -62,6 +64,8 @@ services:
     pull_policy: always
     container_name: pax__prd__pg_eg
     restart: always
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
     secrets:
       - pg_password
       - pax_owner_password
@@ -109,3 +113,5 @@ secrets:
     file: ./.secrets/kc_owner_password
   kc_admin_password:
     file: ./.secrets/kc_admin_password
+  cloudflare_api_token:
+    file: ./.secrets/cloudflare_api_token

@@ -9,13 +9,20 @@ services:
       args:
         PAX_AP_VER: ${PAX_TAG}
         PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
-        PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
-        PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
         PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
         PAX_FILES_PUB_URL: ${PAX_FILES_PUB_URL}
         PAX_ADMIN_URL: ${PAX_ADMIN_URL}
     container_name: pax__svc__api
     restart: always
+    environment:
+      SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
+    secrets:
+      - source: pax_ddl_fw_password
+        target: spring.flyway.password
+      - source: pax_dml_api_password
+        target: spring.datasource.password
+      - source: pax_dml_api_password
+        target: spring.r2dbc.password
     depends_on:
       pgdb:
         condition: service_healthy
@@ -90,8 +97,9 @@ services:
     image: ghcr.io/payamax/nginx-go:${PAX_TAG}
     container_name: pax__svc__nginx
     hostname: pax-nginx
-    environment:
-      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN}
+    secrets:
+      - source: cloudflare_api_token
+        target: /etc/cloudflare.token
     volumes:
       - pax_letsencrypt:/etc/letsencrypt
       - pax_letsencrypt_lib:/var/lib/letsencrypt
@@ -158,12 +166,15 @@ services:
         PAX_PG_FW_VER: ${PAX_PG_FW_VER}
         PAX_JRE_VER: ${PAX_JRE_VER}
         PAX_PG_PG_USR: ${PAX_PG_PG_USR}
-        PAX_PG_PG_PWD: ${PAX_PG_PG_PWD}
         PAX_PG_PG_DB: ${PAX_PG_PG_DB}
-        PAX_PG_PAX_OWNER_PWD: ${PAX_PG_PAX_OWNER_PWD}
-        PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
-        PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
-        PAX_PG_KC_OWNER_PWD: ${PAX_PG_KC_OWNER_PWD}
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    secrets:
+      - pg_password
+      - pax_owner_password
+      - pax_ddl_fw_password
+      - pax_dml_api_password
+      - kc_owner_password
     container_name: pax__svc__pg_eg
     restart: always
     healthcheck:
@@ -179,12 +190,13 @@ services:
       args:
         PAX_PG_MG_VER: ${PAX_PG_MG_VER}
         PAX_PG_MG_EMAIL: ${PAX_PG_MG_EMAIL}
-        PAX_PG_MG_PWD: ${PAX_PG_MG_PWD}
-        PAX_PG_PG_PWD: ${PAX_PG_PG_PWD}
-        PAX_PG_PAX_OWNER_PWD: ${PAX_PG_PAX_OWNER_PWD}
-        PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
-        PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
-        PAX_PG_KC_OWNER_PWD: ${PAX_PG_KC_OWNER_PWD}
+    secrets:
+      - pgadmin_password
+      - pg_password
+      - pax_owner_password
+      - pax_ddl_fw_password
+      - pax_dml_api_password
+      - kc_owner_password
     container_name: pax__svc__pg_mg
     restart: always
     ports:
@@ -200,8 +212,9 @@ services:
       dockerfile: Dockerfile
       args:
         PAX_KC_EG_VER: ${PAX_KC_EG_VER}
-        PAX_PG_KC_OWNER_PWD: ${PAX_PG_KC_OWNER_PWD}
-        PAX_KC_ADMIN_PWD: ${PAX_KC_ADMIN_PWD}
+    secrets:
+      - kc_owner_password
+      - kc_admin_password
     container_name: pax__svc__kc_eg
     hostname: kc
     restart: always
@@ -218,8 +231,9 @@ services:
       dockerfile: Dockerfile
       args:
         PAX_OS_EG_VER: ${PAX_OS_EG_VER}
-        PAX_OS_EG_PWD: ${PAX_OS_EG_PWD}
         PAX_ND_VER: ${PAX_ND_VER}
+    secrets:
+      - opensearch_password
     container_name: pax__svc__os_eg
     restart: always
     depends_on:
@@ -227,14 +241,10 @@ services:
         condition: service_healthy
     healthcheck:
       test:
-        [
-          "CMD",
-          "curl",
-          "-u",
-          "admin:${PAX_OS_EG_PWD}",
-          "-k",
-          "https://localhost:9200",
-        ]
+        - CMD-SHELL
+        - |
+          pw=$$(tr -d '\r\n' < /run/secrets/opensearch_password)
+          curl -fsS -u "admin:$$pw" -k https://localhost:9200
       interval: 30s
       timeout: 10s
       retries: 12
@@ -247,8 +257,9 @@ services:
       dockerfile: Dockerfile
       args:
         PAX_OS_UI_VER: ${PAX_OS_UI_VER}
-        PAX_OS_EG_PWD: ${PAX_OS_EG_PWD}
         PAX_OS_EG_URL: ${PAX_OS_EG_URL}
+    secrets:
+      - opensearch_password
     container_name: pax__svc__os_ui
     restart: always
     depends_on:
@@ -262,3 +273,23 @@ volumes:
     name: pax__svc__letsencrypt
   pax_letsencrypt_lib:
     name: pax__svc__letsencrypt_lib
+
+secrets:
+  pg_password:
+    file: ./.secrets/pg_password
+  pax_owner_password:
+    file: ./.secrets/pax_owner_password
+  pax_ddl_fw_password:
+    file: ./.secrets/pax_ddl_fw_password
+  pax_dml_api_password:
+    file: ./.secrets/pax_dml_api_password
+  kc_owner_password:
+    file: ./.secrets/kc_owner_password
+  pgadmin_password:
+    file: ./.secrets/pgadmin_password
+  kc_admin_password:
+    file: ./.secrets/kc_admin_password
+  opensearch_password:
+    file: ./.secrets/opensearch_password
+  cloudflare_api_token:
+    file: ./.secrets/cloudflare_api_token

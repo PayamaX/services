@@ -1,11 +1,36 @@
 #!/bin/bash
 set -e
 
+read_secret() {
+	local path="$1"
+	local value
+	if [ ! -r "$path" ]; then
+		echo "Missing secret file: $path" >&2
+		exit 1
+	fi
+	value="$(cat "$path")"
+	value="${value%$'\r'}"
+	if [ -z "$value" ]; then
+		echo "Secret file is empty: $path" >&2
+		exit 1
+	fi
+	printf '%s' "$value"
+}
+
+owner_pwd="$(read_secret /run/secrets/pax_owner_password)"
+ddl_fw_pwd="$(read_secret /run/secrets/pax_ddl_fw_password)"
+dml_api_pwd="$(read_secret /run/secrets/pax_dml_api_password)"
+kc_owner_pwd="$(read_secret /run/secrets/kc_owner_password)"
+
 ###############################################################################
 # 1. CREATE ROLES + DATABASES
 ###############################################################################
 
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+	--set=owner_pwd="$owner_pwd" \
+	--set=ddl_fw_pwd="$ddl_fw_pwd" \
+	--set=dml_api_pwd="$dml_api_pwd" \
+	<<'EOSQL'
 
 -- ---------------------------------------------------------------------------
 -- Roles
@@ -13,12 +38,12 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
 CREATE ROLE pax_ddl NOLOGIN;
 CREATE ROLE pax_dml NOLOGIN;
 
-CREATE USER pax_owner WITH LOGIN PASSWORD '$PAX_PG_PAX_OWNER_PWD' NOSUPERUSER NOCREATEDB;
+CREATE USER pax_owner WITH LOGIN PASSWORD :'owner_pwd' NOSUPERUSER NOCREATEDB;
 
-CREATE USER pax_ddl_fw WITH LOGIN PASSWORD '$PAX_PG_PAX_DDL_FW_PWD' NOSUPERUSER NOCREATEDB;
+CREATE USER pax_ddl_fw WITH LOGIN PASSWORD :'ddl_fw_pwd' NOSUPERUSER NOCREATEDB;
 GRANT pax_ddl TO pax_ddl_fw;
 
-CREATE USER pax_dml_api WITH LOGIN PASSWORD '$PAX_PG_PAX_DML_API_PWD' NOSUPERUSER NOCREATEDB;
+CREATE USER pax_dml_api WITH LOGIN PASSWORD :'dml_api_pwd' NOSUPERUSER NOCREATEDB;
 GRANT pax_dml TO pax_dml_api;
 
 -- ---------------------------------------------------------------------------
@@ -38,7 +63,7 @@ EOSQL
 # 2. CONFIGURE FB DATABASE
 ###############################################################################
 
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "pax" <<-EOSQL
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "pax" <<'EOSQL'
 
 -- ---------------------------------------------------------------------------
 -- IMPORTANT: public schema must be usable by Flyway
@@ -72,10 +97,12 @@ EOSQL
 # 3. KEYCLOAK DB
 ###############################################################################
 
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+	--set=kc_owner_pwd="$kc_owner_pwd" \
+	<<'EOSQL'
 
 CREATE USER kc_owner
-WITH LOGIN PASSWORD '$PAX_PG_KC_OWNER_PWD'
+WITH LOGIN PASSWORD :'kc_owner_pwd'
 NOSUPERUSER NOCREATEDB;
 
 CREATE DATABASE kc OWNER kc_owner;
