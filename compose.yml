@@ -14,7 +14,7 @@ services:
         PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
         PAX_FILES_PUB_URL: ${PAX_FILES_PUB_URL}
         PAX_ADMIN_URL: ${PAX_ADMIN_URL}
-    container_name: pax__svc__pax_ap
+    container_name: pax__svc__api
     restart: always
     depends_on:
       pgdb:
@@ -72,7 +72,7 @@ services:
         PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
         PAX_API_URL: ${PAX_API_URL}
         PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
-    container_name: pax__svc__pax_ad
+    container_name: pax__svc__admin
     restart: always
     depends_on:
       pax_api:
