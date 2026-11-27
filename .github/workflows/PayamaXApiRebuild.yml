@@ -23,8 +23,36 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Resolve services ref
+        id: services
+        env:
+          REQUESTED_BRANCH: ${{ github.event.client_payload.BRANCH }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          branch="${REQUESTED_BRANCH}"
+          if [ -z "$branch" ]; then
+            branch="${GITHUB_REF_NAME}"
+          fi
+          if GIT_TERMINAL_PROMPT=0 git -c "http.extraHeader=AUTHORIZATION: bearer ${GITHUB_TOKEN}" \
+            ls-remote --exit-code --heads "https://github.com/${GITHUB_REPOSITORY}.git" "refs/heads/${branch}" >/dev/null; then
+            ref="$branch"
+          else
+            status=$?
+            if [ "$status" -eq 2 ]; then
+              echo "Branch ${branch} was not found in ${GITHUB_REPOSITORY}. Using main."
+              ref=main
+            else
+              echo "::error::Could not look up ${GITHUB_REPOSITORY} branch ${branch}."
+              exit "$status"
+            fi
+          fi
+          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+          echo "Services ref: ${ref}"
+
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.services.outputs.ref }}
 
       - name: Create .env file
         run: cp +env .env
