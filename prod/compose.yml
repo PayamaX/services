@@ -1,7 +1,7 @@
 services:
   pax_api:
     image: ghcr.io/payamax/api-go:batch-payamak-report
-    #    pull_policy: always
+    pull_policy: always
     hostname: pax-api
     container_name: pax__prd__api
     restart: always
@@ -30,7 +30,7 @@ services:
 
   pax_admin:
     image: ghcr.io/payamax/admin-go:batch-payamak-report
-    #    pull_policy: always
+    pull_policy: always
     hostname: pax-admin
     container_name: pax__prd__admin
     restart: always
@@ -40,11 +40,11 @@ services:
 
   nginx:
     image: ghcr.io/payamax/nginx-go:batch-payamak-report
-    #    pull_policy: always
+    pull_policy: always
     container_name: pax__prd__nginx
     hostname: pax-nginx
     environment:
-      PAX_NGINX_SSL: "false"
+      PAX_NGINX_SSL: "true"
     secrets:
       - source: cloudflare_api_token
         target: /etc/cloudflare.token
@@ -53,7 +53,7 @@ services:
       - pax_letsencrypt_lib:/var/lib/letsencrypt
     ports:
       - "8080:80"
-      - "1443:443"
+      - "1443:1443"
     depends_on:
       - kckc
       - pax_api
@@ -61,11 +61,11 @@ services:
 
   pgdb:
     image: ghcr.io/payamax/pgxdb-go:batch-payamak-report
-    #    pull_policy: always
+    pull_policy: always
     container_name: pax__prd__pg_eg
     restart: always
     volumes:
-      - pax_pg:/var/lib/postgresql
+      - ./pg:/var/lib/postgresql
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
     secrets:
@@ -81,7 +81,7 @@ services:
       retries: 5
   kckc:
     image: ghcr.io/payamax/kcxkc-go:batch-payamak-report
-    #    pull_policy: always
+    pull_policy: always
     container_name: pax__prd__kc_eg
     hostname: kc
     restart: always
@@ -95,8 +95,6 @@ services:
         condition: service_healthy
 
 volumes:
-  pax_pg:
-    name: pax__prd__pg
   pax_sw_vl:
     name: pax__prd__sw_vl
   pax_letsencrypt:

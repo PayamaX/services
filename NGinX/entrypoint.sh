@@ -89,4 +89,12 @@ done
 nohup sh -c 'while true; do sleep 12h; certbot renew --quiet --deploy-hook "nginx -s reload" || echo "certbot renew failed" >&2; done' &
 fi
 
+# The TLS server blocks follow the runtime flag. A build-time copy cannot see
+# the value prod compose sets, and appending on every start would duplicate them.
+if [ "${PAX_NGINX_SSL:-false}" = "true" ]; then
+    cp /etc/nginx/nginx.ssl.conf /etc/nginx/conf.d/ssl.conf
+else
+    rm -f /etc/nginx/conf.d/ssl.conf
+fi
+
 exec /docker-entrypoint.sh "$@"
