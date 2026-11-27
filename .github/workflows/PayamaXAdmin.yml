@@ -90,7 +90,7 @@ jobs:
             BUILD_MODE=CI
             PAX_AD_VER=${{ env.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
-            PAX_AUTH_REALM_URL=${{ env.PAX_AUTH_REALM_URL }}
-            PAX_API_URL=${{ env.PAX_API_URL }}
+            PAX_AUTH_REALM_URL=${{ vars.PAX_AUTH_REALM_URL }}
+            PAX_API_URL=${{ vars.PAX_API_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ env.PAX_TAG }}

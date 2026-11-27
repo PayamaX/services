@@ -685,13 +685,13 @@
 			"alwaysDisplayInConsole": false,
 			"clientAuthenticatorType": "client-secret",
 			"redirectUris": [
-				"https://admin.pax.no1.ir/*",
+				"https://admin.pax.no1.ir:1443/*",
 				"https://macad.gymbo.ir/*",
 				"https://winad.gymbo.ir/*",
 				"http://localhost:5173/*"
 			],
 			"webOrigins": [
-				"https://admin.pax.no1.ir",
+				"https://admin.pax.no1.ir:1443",
 				"https://winad.gymbo.ir",
 				"https://macad.gymbo.ir",
 				"http://localhost:5173"
@@ -980,11 +980,13 @@
 			"clientAuthenticatorType": "client-secret",
 			"redirectUris": [
 				"http://localhost:8080/swagger-ui/oauth2-redirect.html",
+				"https://api.pax.no1.ir:1443/swagger-ui/oauth2-redirect.html",
 				"https://macapi.gymbo.ir/swagger-ui/oauth2-redirect.html",
 				"https://winapi.gymbo.ir/swagger-ui/oauth2-redirect.html"
 			],
 			"webOrigins": [
 				"http://localhost:8080",
+				"https://api.pax.no1.ir:1443",
 				"https://winapi.gymbo.ir",
 				"https://macapi.gymbo.ir"
 			],

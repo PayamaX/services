@@ -53,7 +53,7 @@ services:
       - pax_letsencrypt_lib:/var/lib/letsencrypt
     ports:
       - "8080:80"
-      - "1443:1443"
+      - "1443:443"
     depends_on:
       - kckc
       - pax_api

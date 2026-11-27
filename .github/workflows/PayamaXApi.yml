@@ -106,9 +106,7 @@ jobs:
             BUILD_MODE=CI
             PAX_AP_VER=${{ env.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
-            PAX_KC_PUB_REALM_URL=${{ env.PAX_KC_PUB_REALM_URL }}
-            PAX_FILES_PUB_URL=${{ env.PAX_FILES_PUB_URL }}
-            PAX_AUTH_REALM_URL=${{ env.PAX_AUTH_REALM_URL }}
-            PAX_ADMIN_URL=${{ env.PAX_ADMIN_URL }}
+            PAX_AUTH_REALM_URL=${{ vars.PAX_AUTH_REALM_URL }}
+            PAX_ADMIN_URL=${{ vars.PAX_ADMIN_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ env.PAX_TAG }}
