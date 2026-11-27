@@ -17,7 +17,7 @@ read_secret() {
 	printf '%s' "$value"
 }
 
-ddl_fw_pwd="$(read_secret /run/secrets/pax_ddl_fw_password)"
+ddl_fw_pwd="$(read_secret /run/secrets/pg_pax_ddl_fw_password)"
 
 echo "Running Flyway migrations..."
 

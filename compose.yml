@@ -17,11 +17,11 @@ services:
     environment:
       SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
     secrets:
-      - source: pax_ddl_fw_password
+      - source: pg_pax_ddl_fw_password
         target: spring.flyway.password
-      - source: pax_dml_api_password
+      - source: pg_pax_dml_api_password
         target: spring.datasource.password
-      - source: pax_dml_api_password
+      - source: pg_pax_dml_api_password
         target: spring.r2dbc.password
     depends_on:
       pgdb:
@@ -171,12 +171,14 @@ services:
       POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
     secrets:
       - pg_password
-      - pax_owner_password
-      - pax_ddl_fw_password
-      - pax_dml_api_password
-      - kc_owner_password
+      - pg_pax_owner_password
+      - pg_pax_ddl_fw_password
+      - pg_pax_dml_api_password
+      - pg_kc_owner_password
     container_name: pax__svc__pg_eg
     restart: always
+    volumes:
+      - pax_pg:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pg -d pax"]
       interval: 5s
@@ -193,10 +195,10 @@ services:
     secrets:
       - pgadmin_password
       - pg_password
-      - pax_owner_password
-      - pax_ddl_fw_password
-      - pax_dml_api_password
-      - kc_owner_password
+      - pg_pax_owner_password
+      - pg_pax_ddl_fw_password
+      - pg_pax_dml_api_password
+      - pg_kc_owner_password
     container_name: pax__svc__pg_mg
     restart: always
     ports:
@@ -213,7 +215,7 @@ services:
       args:
         PAX_KC_EG_VER: ${PAX_KC_EG_VER}
     secrets:
-      - kc_owner_password
+      - pg_kc_owner_password
       - kc_admin_password
     container_name: pax__svc__kc_eg
     hostname: kc
@@ -267,6 +269,8 @@ services:
         condition: service_healthy
 
 volumes:
+  pax_pg:
+    name: pax__svc__pg
   pax_sw_vl:
     name: pax__svc__sw_vl
   pax_letsencrypt:
@@ -277,14 +281,14 @@ volumes:
 secrets:
   pg_password:
     file: ./.secrets/pg_password
-  pax_owner_password:
-    file: ./.secrets/pax_owner_password
-  pax_ddl_fw_password:
-    file: ./.secrets/pax_ddl_fw_password
-  pax_dml_api_password:
-    file: ./.secrets/pax_dml_api_password
-  kc_owner_password:
-    file: ./.secrets/kc_owner_password
+  pg_pax_owner_password:
+    file: ./.secrets/pg_pax_owner_password
+  pg_pax_ddl_fw_password:
+    file: ./.secrets/pg_pax_ddl_fw_password
+  pg_pax_dml_api_password:
+    file: ./.secrets/pg_pax_dml_api_password
+  pg_kc_owner_password:
+    file: ./.secrets/pg_kc_owner_password
   pgadmin_password:
     file: ./.secrets/pgadmin_password
   kc_admin_password:

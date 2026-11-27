@@ -17,10 +17,10 @@ read_secret() {
 	printf '%s' "$value"
 }
 
-owner_pwd="$(read_secret /run/secrets/pax_owner_password)"
-ddl_fw_pwd="$(read_secret /run/secrets/pax_ddl_fw_password)"
-dml_api_pwd="$(read_secret /run/secrets/pax_dml_api_password)"
-kc_owner_pwd="$(read_secret /run/secrets/kc_owner_password)"
+owner_pwd="$(read_secret /run/secrets/pg_pax_owner_password)"
+ddl_fw_pwd="$(read_secret /run/secrets/pg_pax_ddl_fw_password)"
+dml_api_pwd="$(read_secret /run/secrets/pg_pax_dml_api_password)"
+kc_owner_pwd="$(read_secret /run/secrets/pg_kc_owner_password)"
 
 ###############################################################################
 # 1. CREATE ROLES + DATABASES

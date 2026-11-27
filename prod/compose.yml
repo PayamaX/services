@@ -1,7 +1,7 @@
 services:
   pax_api:
     image: ghcr.io/payamax/api-go:batch-payamak-report
-    pull_policy: always
+    #    pull_policy: always
     hostname: pax-api
     container_name: pax__prd__api
     restart: always
@@ -11,11 +11,11 @@ services:
     environment:
       SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
     secrets:
-      - source: pax_ddl_fw_password
+      - source: pg_pax_ddl_fw_password
         target: spring.flyway.password
-      - source: pax_dml_api_password
+      - source: pg_pax_dml_api_password
         target: spring.datasource.password
-      - source: pax_dml_api_password
+      - source: pg_pax_dml_api_password
         target: spring.r2dbc.password
     healthcheck:
       test:
@@ -30,7 +30,7 @@ services:
 
   pax_admin:
     image: ghcr.io/payamax/admin-go:batch-payamak-report
-    pull_policy: always
+    #    pull_policy: always
     hostname: pax-admin
     container_name: pax__prd__admin
     restart: always
@@ -40,11 +40,11 @@ services:
 
   nginx:
     image: ghcr.io/payamax/nginx-go:batch-payamak-report
-    pull_policy: always
+    #    pull_policy: always
     container_name: pax__prd__nginx
     hostname: pax-nginx
     environment:
-      PAX_NGINX_SSL: "true"
+      PAX_NGINX_SSL: "false"
     secrets:
       - source: cloudflare_api_token
         target: /etc/cloudflare.token
@@ -61,17 +61,19 @@ services:
 
   pgdb:
     image: ghcr.io/payamax/pgxdb-go:batch-payamak-report
-    pull_policy: always
+    #    pull_policy: always
     container_name: pax__prd__pg_eg
     restart: always
+    volumes:
+      - pax_pg:/var/lib/postgresql
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
     secrets:
       - pg_password
-      - pax_owner_password
-      - pax_ddl_fw_password
-      - pax_dml_api_password
-      - kc_owner_password
+      - pg_pax_owner_password
+      - pg_pax_ddl_fw_password
+      - pg_pax_dml_api_password
+      - pg_kc_owner_password
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pg -d pax"]
       interval: 5s
@@ -79,20 +81,22 @@ services:
       retries: 5
   kckc:
     image: ghcr.io/payamax/kcxkc-go:batch-payamak-report
-    pull_policy: always
+    #    pull_policy: always
     container_name: pax__prd__kc_eg
     hostname: kc
     restart: always
     ports:
-      - "18103:8080"
+      - "17103:8080"
     secrets:
-      - kc_owner_password
+      - pg_kc_owner_password
       - kc_admin_password
     depends_on:
       pgdb:
         condition: service_healthy
 
 volumes:
+  pax_pg:
+    name: pax__prd__pg
   pax_sw_vl:
     name: pax__prd__sw_vl
   pax_letsencrypt:
@@ -103,14 +107,14 @@ volumes:
 secrets:
   pg_password:
     file: ./.secrets/pg_password
-  pax_owner_password:
-    file: ./.secrets/pax_owner_password
-  pax_ddl_fw_password:
-    file: ./.secrets/pax_ddl_fw_password
-  pax_dml_api_password:
-    file: ./.secrets/pax_dml_api_password
-  kc_owner_password:
-    file: ./.secrets/kc_owner_password
+  pg_pax_owner_password:
+    file: ./.secrets/pg_pax_owner_password
+  pg_pax_ddl_fw_password:
+    file: ./.secrets/pg_pax_ddl_fw_password
+  pg_pax_dml_api_password:
+    file: ./.secrets/pg_pax_dml_api_password
+  pg_kc_owner_password:
+    file: ./.secrets/pg_kc_owner_password
   kc_admin_password:
     file: ./.secrets/kc_admin_password
   cloudflare_api_token:

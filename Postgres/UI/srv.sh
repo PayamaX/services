@@ -23,10 +23,10 @@ mkdir -p /var/lib/pgadmin
 passfile=/var/lib/pgadmin/.pgpass
 : > "$passfile"
 printf '%s\n' "pgdb:5432:*:pg:$(pgpass_escape "$(read_secret /run/secrets/pg_password)")" >> "$passfile"
-printf '%s\n' "pgdb:5432:*:pax_owner:$(pgpass_escape "$(read_secret /run/secrets/pax_owner_password)")" >> "$passfile"
-printf '%s\n' "pgdb:5432:*:pax_ddl_fw:$(pgpass_escape "$(read_secret /run/secrets/pax_ddl_fw_password)")" >> "$passfile"
-printf '%s\n' "pgdb:5432:*:pax_dml_api:$(pgpass_escape "$(read_secret /run/secrets/pax_dml_api_password)")" >> "$passfile"
-printf '%s\n' "pgdb:5432:*:kc_owner:$(pgpass_escape "$(read_secret /run/secrets/kc_owner_password)")" >> "$passfile"
+printf '%s\n' "pgdb:5432:*:pax_owner:$(pgpass_escape "$(read_secret /run/secrets/pg_pax_owner_password)")" >> "$passfile"
+printf '%s\n' "pgdb:5432:*:pax_ddl_fw:$(pgpass_escape "$(read_secret /run/secrets/pg_pax_ddl_fw_password)")" >> "$passfile"
+printf '%s\n' "pgdb:5432:*:pax_dml_api:$(pgpass_escape "$(read_secret /run/secrets/pg_pax_dml_api_password)")" >> "$passfile"
+printf '%s\n' "pgdb:5432:*:kc_owner:$(pgpass_escape "$(read_secret /run/secrets/pg_kc_owner_password)")" >> "$passfile"
 chmod 600 "$passfile"
 
 exec /entrypoint.sh
