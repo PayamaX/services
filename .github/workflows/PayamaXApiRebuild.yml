@@ -72,8 +72,45 @@ jobs:
         with:
           ref: ${{ steps.services.outputs.ref }}
 
-      - name: Create .env file
-        run: cp +env .env
+      - name: Check Workspace token
+        id: workspace
+        env:
+          WORKSPACE_REPO_TOKEN: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -z "${WORKSPACE_REPO_TOKEN}" ]; then
+            echo "::error::Repository secret WORKSPACE_REPO_TOKEN is missing. Create a fine-grained PAT with contents read on PayamaX/Workspace and store it as WORKSPACE_REPO_TOKEN."
+            exit 1
+          fi
+          if GIT_TERMINAL_PROMPT=0 git -c "http.extraHeader=AUTHORIZATION: bearer ${WORKSPACE_REPO_TOKEN}" \
+            ls-remote --exit-code --heads "${GITHUB_SERVER_URL}/PayamaX/Workspace.git" "refs/heads/${BRANCH}" >/dev/null; then
+            ref="$BRANCH"
+          else
+            status=$?
+            if [ "$status" -eq 2 ]; then
+              ref=main
+            else
+              echo "::error::Could not look up PayamaX/Workspace branch ${BRANCH}."
+              exit "$status"
+            fi
+          fi
+          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+          echo "Workspace ref: ${ref}"
+
+      - name: Checkout Workspace
+        uses: actions/checkout@v7
+        with:
+          repository: PayamaX/Workspace
+          ref: ${{ steps.workspace.outputs.ref }}
+          token: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          path: .payamax-workspace
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Load +env
+        run: |
+          cat .payamax-workspace/+env >> $GITHUB_ENV
+          rm -rf .payamax-workspace
 
       - name: Prepare
         run: |
@@ -93,10 +130,6 @@ jobs:
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
-
-      - name: Load +env
-        run: |
-          cat +env >> $GITHUB_ENV
 
       - name: Resolve PAX_TAG
         env:
@@ -121,8 +154,8 @@ jobs:
         run: |
           echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
 
-      - name: Push?
-        run: echo ${{ github.ref == 'refs/heads/main' }}
+      - name: debug
+        run: echo ${{ env.PAX_ADMIN_URL }}
 
       - name: Build PayamaX Api
         uses: docker/build-push-action@v7
@@ -134,10 +167,7 @@ jobs:
             BUILD_MODE=CI
             PAX_AP_VER=${{ env.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
-            PAX_PG_PAX_DML_API_PWD=${{ env.PAX_PG_PAX_DML_API_PWD }}
-            PAX_PG_PAX_DDL_FW_PWD=${{ env.PAX_PG_PAX_DDL_FW_PWD }}
-            PAX_KC_PUB_REALM_URL=${{ env.PAX_KC_PUB_REALM_URL }}
-            PAX_FILES_PUB_URL=${{ env.PAX_FILES_PUB_URL }}
-            PAX_AUTH_REALM_URL=${{ env.PAX_AUTH_REALM_URL }}
+            PAX_AUTH_REALM_URL=${{ vars.PAX_AUTH_REALM_URL }}
+            PAX_ADMIN_URL=${{ vars.PAX_ADMIN_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ env.PAX_TAG }}

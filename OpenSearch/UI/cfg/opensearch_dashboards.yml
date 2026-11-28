@@ -7,7 +7,6 @@ opensearch.ssl.certificateAuthorities: [ "/usr/share/opensearch-dashboards/confi
 #opensearch.ssl.certificate: /usr/share/opensearch-dashboards/config/admin.pem
 #opensearch.ssl.key: /usr/share/opensearch-dashboards/config/admin-key.pem
 opensearch.username: "admin"
-opensearch.password: "${PAX_OS_EG_PWD}"
 
 # Enable the plugin UI screens
 opensearch_security.multitenancy.enabled: true

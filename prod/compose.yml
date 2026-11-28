@@ -1,0 +1,119 @@
+services:
+  pax_api:
+    image: ghcr.io/payamax/api-go:batch-payamak-report
+    pull_policy: always
+    hostname: pax-api
+    container_name: pax__prd__api
+    restart: always
+    depends_on:
+      pgdb:
+        condition: service_healthy
+    environment:
+      SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
+    secrets:
+      - source: pg_pax_ddl_fw_password
+        target: spring.flyway.password
+      - source: pg_pax_dml_api_password
+        target: spring.datasource.password
+      - source: pg_pax_dml_api_password
+        target: spring.r2dbc.password
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n\" >&3 && head -n 1 <&3'",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  pax_admin:
+    image: ghcr.io/payamax/admin-go:batch-payamak-report
+    pull_policy: always
+    hostname: pax-admin
+    container_name: pax__prd__admin
+    restart: always
+    depends_on:
+      pax_api:
+        condition: service_healthy
+
+  nginx:
+    image: ghcr.io/payamax/nginx-go:batch-payamak-report
+    pull_policy: always
+    container_name: pax__prd__nginx
+    hostname: pax-nginx
+    environment:
+      PAX_NGINX_SSL: "true"
+    secrets:
+      - source: cloudflare_api_token
+        target: /etc/cloudflare.token
+    volumes:
+      - pax_letsencrypt:/etc/letsencrypt
+      - pax_letsencrypt_lib:/var/lib/letsencrypt
+    ports:
+      - "8080:80"
+      - "1443:443"
+    depends_on:
+      - kckc
+      - pax_api
+      - pax_admin
+
+  pgdb:
+    image: ghcr.io/payamax/pgxdb-go:batch-payamak-report
+    pull_policy: always
+    container_name: pax__prd__pg_eg
+    restart: always
+    volumes:
+      - ./pg:/var/lib/postgresql
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    secrets:
+      - pg_password
+      - pg_pax_owner_password
+      - pg_pax_ddl_fw_password
+      - pg_pax_dml_api_password
+      - pg_kc_owner_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pg -d pax"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  kckc:
+    image: ghcr.io/payamax/kcxkc-go:batch-payamak-report
+    pull_policy: always
+    container_name: pax__prd__kc_eg
+    hostname: kc
+    restart: always
+    ports:
+      - "17103:8080"
+    secrets:
+      - pg_kc_owner_password
+      - kc_admin_password
+    depends_on:
+      pgdb:
+        condition: service_healthy
+
+volumes:
+  pax_sw_vl:
+    name: pax__prd__sw_vl
+  pax_letsencrypt:
+    name: pax__prd__letsencrypt
+  pax_letsencrypt_lib:
+    name: pax__prd__letsencrypt_lib
+
+secrets:
+  pg_password:
+    file: ./.secrets/pg_password
+  pg_pax_owner_password:
+    file: ./.secrets/pg_pax_owner_password
+  pg_pax_ddl_fw_password:
+    file: ./.secrets/pg_pax_ddl_fw_password
+  pg_pax_dml_api_password:
+    file: ./.secrets/pg_pax_dml_api_password
+  pg_kc_owner_password:
+    file: ./.secrets/pg_kc_owner_password
+  kc_admin_password:
+    file: ./.secrets/kc_admin_password
+  cloudflare_api_token:
+    file: ./.secrets/cloudflare_api_token

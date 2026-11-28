@@ -1,7 +1,5 @@
 services:
   pax_api:
-    profiles:
-      - api
     image: ghcr.io/payamax/api-go:${PAX_TAG}
     hostname: pax-api
     pull_policy: build
@@ -11,13 +9,19 @@ services:
       args:
         PAX_AP_VER: ${PAX_TAG}
         PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
-        PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
-        PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
         PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
-        PAX_FILES_PUB_URL: ${PAX_FILES_PUB_URL}
         PAX_ADMIN_URL: ${PAX_ADMIN_URL}
-    container_name: pax__svc__pax_ap
+    container_name: pax__svc__api
     restart: always
+    environment:
+      SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
+    secrets:
+      - source: pg_pax_ddl_fw_password
+        target: spring.flyway.password
+      - source: pg_pax_dml_api_password
+        target: spring.datasource.password
+      - source: pg_pax_dml_api_password
+        target: spring.r2dbc.password
     depends_on:
       pgdb:
         condition: service_healthy
@@ -35,12 +39,35 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+<<<<<<< HEAD
 
+  # pax_admin:
+  #   profiles:
+  #     - api
+  #     - admin
+  #     - full
+  #   image: ghcr.io/payamax/admin-go:${PAX_TAG}
+  #   hostname: pax-admin
+  #   build:
+  #     context: ./PayamaX/Admin/
+  #     dockerfile: Dockerfile
+  #     args:
+  #       PAX_AD_VER: ${PAX_TAG}
+  #       PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
+  #       PAX_KC_URL: ${PAX_KC_URL}
+  #       PAX_KC_REALM: ${PAX_KC_REALM}
+  #       PAX_API_URL: ${PAX_API_URL}
+  #   container_name: pax__svc__pax_ad
+  #   restart: always
+  #   depends_on:
+  #     pax_api:
+  #       condition: service_healthy
+  #   ports:
+  #     - "18101:80"
+
+=======
+  
   pax_admin:
-    profiles:
-      - api
-      - admin
-      - full
     image: ghcr.io/payamax/admin-go:${PAX_TAG}
     hostname: pax-admin
     build:
@@ -49,28 +76,34 @@ services:
       args:
         PAX_AD_VER: ${PAX_TAG}
         PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
-        PAX_KC_URL: ${PAX_KC_URL}
-        PAX_KC_REALM: ${PAX_KC_REALM}
         PAX_API_URL: ${PAX_API_URL}
-    container_name: pax__svc__pax_ad
+        PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
+    container_name: pax__svc__admin
     restart: always
     depends_on:
       pax_api:
         condition: service_healthy
     ports:
       - "18101:80"
-
+  
+>>>>>>> ba265ba (Uncomment and configure pax_admin service in Docker Compose)
   nginx:
-    profiles:
-      - nginx
-      - api
     build:
       context: ./NGinX/
       dockerfile: Dockerfile
+      args:
+        PAX_NGINX_SSL: ${PAX_NGINX_SSL:-false}
     image: ghcr.io/payamax/nginx-go:${PAX_TAG}
     container_name: pax__svc__nginx
     hostname: pax-nginx
+    secrets:
+      - source: cloudflare_api_token
+        target: /etc/cloudflare.token
+    volumes:
+      - pax_letsencrypt:/etc/letsencrypt
+      - pax_letsencrypt_lib:/var/lib/letsencrypt
     ports:
+      - "443:443"
       - "18000:18000"
       - "18001:18001"
       - "18010:18010"
@@ -81,21 +114,20 @@ services:
       - sw-s3
       - kckc
       - pax_api
-      - pax_admin
+<<<<<<< HEAD
+      #- pax_admin
 
+=======
+      - pax_admin
+  
+>>>>>>> ba265ba (Uncomment and configure pax_admin service in Docker Compose)
   sw-mt:
-    profiles:
-      - sw
-      - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_master
     hostname: sw-master
     command: master
 
   sw-vl:
-    profiles:
-      - sw
-      - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_volume
     hostname: sw-volume
@@ -106,9 +138,6 @@ services:
       - pax_sw_vl:/data
 
   sw-fl:
-    profiles:
-      - sw
-      - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_filer
     hostname: sw-filer
@@ -117,9 +146,6 @@ services:
       - sw-mt
 
   sw-s3:
-    profiles:
-      - sw
-      - api
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_s3
     hostname: sw-s3
@@ -131,10 +157,6 @@ services:
       - sw-fl
   pgdb:
     image: ghcr.io/payamax/pgxdb-go:${PAX_TAG}
-    profiles:
-      - pg
-      - kc
-      - api
     build:
       context: ./Postgres/Engine/
       dockerfile: Dockerfile
@@ -143,37 +165,39 @@ services:
         PAX_PG_FW_VER: ${PAX_PG_FW_VER}
         PAX_JRE_VER: ${PAX_JRE_VER}
         PAX_PG_PG_USR: ${PAX_PG_PG_USR}
-        PAX_PG_PG_PWD: ${PAX_PG_PG_PWD}
         PAX_PG_PG_DB: ${PAX_PG_PG_DB}
-        PAX_PG_PAX_OWNER_PWD: ${PAX_PG_PAX_OWNER_PWD}
-        PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
-        PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
-        PAX_PG_KC_OWNER_PWD: ${PAX_PG_KC_OWNER_PWD}
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    secrets:
+      - pg_password
+      - pg_pax_owner_password
+      - pg_pax_ddl_fw_password
+      - pg_pax_dml_api_password
+      - pg_kc_owner_password
     container_name: pax__svc__pg_eg
     restart: always
+    volumes:
+      - pax_pg:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
+      test: ["CMD-SHELL", "pg_isready -U pg -d pax"]
       interval: 5s
       timeout: 5s
       retries: 5
   pgui:
     image: ghcr.io/payamax/pgxui-go:${PAX_TAG}
-    profiles:
-      - pg
-      - kc
-      - api
     build:
       context: ./Postgres/UI/
       dockerfile: Dockerfile
       args:
         PAX_PG_MG_VER: ${PAX_PG_MG_VER}
         PAX_PG_MG_EMAIL: ${PAX_PG_MG_EMAIL}
-        PAX_PG_MG_PWD: ${PAX_PG_MG_PWD}
-        PAX_PG_PG_PWD: ${PAX_PG_PG_PWD}
-        PAX_PG_PAX_OWNER_PWD: ${PAX_PG_PAX_OWNER_PWD}
-        PAX_PG_PAX_DDL_FW_PWD: ${PAX_PG_PAX_DDL_FW_PWD}
-        PAX_PG_PAX_DML_API_PWD: ${PAX_PG_PAX_DML_API_PWD}
-        PAX_PG_KC_OWNER_PWD: ${PAX_PG_KC_OWNER_PWD}
+    secrets:
+      - pgadmin_password
+      - pg_password
+      - pg_pax_owner_password
+      - pg_pax_ddl_fw_password
+      - pg_pax_dml_api_password
+      - pg_kc_owner_password
     container_name: pax__svc__pg_mg
     restart: always
     ports:
@@ -184,16 +208,14 @@ services:
 
   kckc:
     image: ghcr.io/payamax/kcxkc-go:${PAX_TAG}
-    profiles:
-      - kc
-      - api
     build:
       context: ./KeyCloak/
       dockerfile: Dockerfile
       args:
         PAX_KC_EG_VER: ${PAX_KC_EG_VER}
-        PAX_PG_KC_OWNER_PWD: ${PAX_PG_KC_OWNER_PWD}
-        PAX_KC_ADMIN_PWD: ${PAX_KC_ADMIN_PWD}
+    secrets:
+      - pg_kc_owner_password
+      - kc_admin_password
     container_name: pax__svc__kc_eg
     hostname: kc
     restart: always
@@ -205,16 +227,14 @@ services:
 
   oseg:
     image: ghcr.io/payamax/osxeg-go:${PAX_TAG}
-    profiles:
-      - os
-      - api
     build:
       context: ./OpenSearch/Engine/
       dockerfile: Dockerfile
       args:
         PAX_OS_EG_VER: ${PAX_OS_EG_VER}
-        PAX_OS_EG_PWD: ${PAX_OS_EG_PWD}
         PAX_ND_VER: ${PAX_ND_VER}
+    secrets:
+      - opensearch_password
     container_name: pax__svc__os_eg
     restart: always
     depends_on:
@@ -222,14 +242,10 @@ services:
         condition: service_healthy
     healthcheck:
       test:
-        [
-          "CMD",
-          "curl",
-          "-u",
-          "admin:${PAX_OS_EG_PWD}",
-          "-k",
-          "https://localhost:9200",
-        ]
+        - CMD-SHELL
+        - |
+          pw=$$(tr -d '\r\n' < /run/secrets/opensearch_password)
+          curl -fsS -u "admin:$$pw" -k https://localhost:9200
       interval: 30s
       timeout: 10s
       retries: 12
@@ -237,16 +253,14 @@ services:
 
   osui:
     image: ghcr.io/payamax/osxui-go:${PAX_TAG}
-    profiles:
-      - os
-      - api
     build:
       context: ./OpenSearch/UI/
       dockerfile: Dockerfile
       args:
         PAX_OS_UI_VER: ${PAX_OS_UI_VER}
-        PAX_OS_EG_PWD: ${PAX_OS_EG_PWD}
         PAX_OS_EG_URL: ${PAX_OS_EG_URL}
+    secrets:
+      - opensearch_password
     container_name: pax__svc__os_ui
     restart: always
     depends_on:
@@ -254,5 +268,31 @@ services:
         condition: service_healthy
 
 volumes:
+  pax_pg:
+    name: pax__svc__pg
   pax_sw_vl:
     name: pax__svc__sw_vl
+  pax_letsencrypt:
+    name: pax__svc__letsencrypt
+  pax_letsencrypt_lib:
+    name: pax__svc__letsencrypt_lib
+
+secrets:
+  pg_password:
+    file: ./.secrets/pg_password
+  pg_pax_owner_password:
+    file: ./.secrets/pg_pax_owner_password
+  pg_pax_ddl_fw_password:
+    file: ./.secrets/pg_pax_ddl_fw_password
+  pg_pax_dml_api_password:
+    file: ./.secrets/pg_pax_dml_api_password
+  pg_kc_owner_password:
+    file: ./.secrets/pg_kc_owner_password
+  pgadmin_password:
+    file: ./.secrets/pgadmin_password
+  kc_admin_password:
+    file: ./.secrets/kc_admin_password
+  opensearch_password:
+    file: ./.secrets/opensearch_password
+  cloudflare_api_token:
+    file: ./.secrets/cloudflare_api_token

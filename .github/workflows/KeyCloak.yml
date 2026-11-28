@@ -5,7 +5,6 @@ on:
     paths:
       - KeyCloak/**
       - .github/workflows/KeyCloak.yml
-      - '\+env'
   workflow_dispatch:
 
 jobs:
@@ -26,10 +25,6 @@ jobs:
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
 
-      - name: Load +env
-        run: |
-          cat +env >> $GITHUB_ENV
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -40,8 +35,50 @@ jobs:
       - name: Push?
         run: echo ${{ github.ref == 'refs/heads/main' }}
 
+      - name: Check Workspace token
+        id: workspace
+        env:
+          WORKSPACE_REPO_TOKEN: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -z "${WORKSPACE_REPO_TOKEN}" ]; then
+            echo "::error::Repository secret WORKSPACE_REPO_TOKEN is missing. Create a fine-grained PAT with contents read on PayamaX/Workspace and store it as WORKSPACE_REPO_TOKEN."
+            exit 1
+          fi
+          if GIT_TERMINAL_PROMPT=0 git -c "http.extraHeader=AUTHORIZATION: bearer ${WORKSPACE_REPO_TOKEN}" \
+            ls-remote --exit-code --heads "${GITHUB_SERVER_URL}/PayamaX/Workspace.git" "refs/heads/${BRANCH}" >/dev/null; then
+            ref="$BRANCH"
+          else
+            status=$?
+            if [ "$status" -eq 2 ]; then
+              ref=main
+            else
+              echo "::error::Could not look up PayamaX/Workspace branch ${BRANCH}."
+              exit "$status"
+            fi
+          fi
+          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+          echo "Workspace ref: ${ref}"
+
+      - name: Checkout Workspace scripts
+        uses: actions/checkout@v7
+        with:
+          repository: PayamaX/Workspace
+          ref: ${{ steps.workspace.outputs.ref }}
+          token: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          path: .payamax-workspace
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Load +env
+        run: |
+          cat .payamax-workspace/+env >> $GITHUB_ENV
+
       - name: Resolve PAX_TAG
-        run: bash .github/scripts/tag.sh
+        run: |
+          cleanup() { rm -rf .payamax-workspace; }
+          trap cleanup EXIT
+          bash .payamax-workspace/.github/scripts/tag.sh
 
       - name: Build KeyCloak
         uses: docker/build-push-action@v7
@@ -52,7 +89,5 @@ jobs:
           build-args: |
             BUILD_MODE=CI
             PAX_KC_EG_VER=${{ env.PAX_KC_EG_VER }}
-            PAX_PG_KC_OWNER_PWD=${{ env.PAX_PG_KC_OWNER_PWD }}
-            PAX_KC_ADMIN_PWD=${{ env.PAX_KC_ADMIN_PWD }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/kcxkc-go:${{ env.PAX_TAG }}

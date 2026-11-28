@@ -25,13 +25,48 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Check Workspace token
+        id: workspace
+        env:
+          WORKSPACE_REPO_TOKEN: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -z "${WORKSPACE_REPO_TOKEN}" ]; then
+            echo "::error::Repository secret WORKSPACE_REPO_TOKEN is missing. Create a fine-grained PAT with contents read on PayamaX/Workspace and store it as WORKSPACE_REPO_TOKEN."
+            exit 1
+          fi
+          if GIT_TERMINAL_PROMPT=0 git -c "http.extraHeader=AUTHORIZATION: bearer ${WORKSPACE_REPO_TOKEN}" \
+            ls-remote --exit-code --heads "${GITHUB_SERVER_URL}/PayamaX/Workspace.git" "refs/heads/${BRANCH}" >/dev/null; then
+            ref="$BRANCH"
+          else
+            status=$?
+            if [ "$status" -eq 2 ]; then
+              ref=main
+            else
+              echo "::error::Could not look up PayamaX/Workspace branch ${BRANCH}."
+              exit "$status"
+            fi
+          fi
+          echo "ref=${ref}" >> "$GITHUB_OUTPUT"
+          echo "Workspace ref: ${ref}"
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
+      - name: Checkout Workspace
+        uses: actions/checkout@v7
+        with:
+          repository: PayamaX/Workspace
+          ref: ${{ steps.workspace.outputs.ref }}
+          token: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          path: .payamax-workspace
+          persist-credentials: false
+          sparse-checkout: .github/scripts
 
       - name: Load +env
         run: |
-          cat +env >> $GITHUB_ENV
+          cat .payamax-workspace/+env >> $GITHUB_ENV
+          rm -rf .payamax-workspace
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
 
       - name: Resolve PAX_TAG
         env:
@@ -48,19 +83,6 @@ jobs:
           fi
           echo "PAX_TAG=$tag" >> "$GITHUB_ENV"
           echo "PAX_TAG=$tag"
-
-      - name: Set Keycloak URL and realm
-        run: |
-          if [ -z "$PAX_AUTH_REALM_URL" ]; then
-            echo "PAX_AUTH_REALM_URL is not set" >&2
-            exit 1
-          fi
-          kc_url=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|/realms/[^/]+$||')
-          kc_realm=$(printf '%s' "$PAX_AUTH_REALM_URL" | tr -d '\r' | sed -E 's|^.*/realms/||')
-          echo "PAX_KC_URL=$kc_url" >> "$GITHUB_ENV"
-          echo "PAX_KC_REALM=$kc_realm" >> "$GITHUB_ENV"
-          echo "KC_URL: $kc_url"
-          echo "KC_REALM: $kc_realm"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -82,8 +104,7 @@ jobs:
             BUILD_MODE=CI
             PAX_AD_VER=${{ env.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
-            PAX_KC_URL=${{ env.PAX_KC_URL }}
-            PAX_KC_REALM=${{ env.PAX_KC_REALM }}
-            PAX_API_URL=${{ env.PAX_API_URL }}
+            PAX_AUTH_REALM_URL=${{ vars.PAX_AUTH_REALM_URL }}
+            PAX_API_URL=${{ vars.PAX_API_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ env.PAX_TAG }}

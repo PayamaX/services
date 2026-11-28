@@ -5,8 +5,6 @@ RUN npm install -g zxcvbn
 
 FROM opensearchproject/opensearch:${PAX_OS_EG_VER}
 
-ARG PAX_OS_EG_PWD
-RUN test -n "${PAX_OS_EG_PWD}" && echo "PAX_OS_EG_PWD is `${PAX_OS_EG_PWD}`"
 USER root
 
 # Copy Node.js and zxcvbn from official Node image instead of yum install
@@ -30,15 +28,16 @@ RUN chown opensearch:opensearch /usr/share/opensearch/config/*.pem
 RUN chmod 600 /usr/share/opensearch/config/*-key.pem
 RUN chmod 644 /usr/share/opensearch/config/*.pem
 
-COPY ./scripts/update-opensearch-password.sh /tmp/update-opensearch-password.sh
-
-RUN chmod +x /tmp/update-opensearch-password.sh && PAX_OS_EG_PWD="${PAX_OS_EG_PWD}" /tmp/update-opensearch-password.sh
+COPY ./scripts/update-opensearch-password.sh /usr/local/bin/update-opensearch-password.sh
+COPY ./scripts/secret-entry.sh /usr/local/bin/opensearch-secret-entry.sh
+RUN chmod 755 /usr/local/bin/update-opensearch-password.sh /usr/local/bin/opensearch-secret-entry.sh \
+	&& chown -R opensearch:opensearch /usr/share/opensearch/config/opensearch-security
 
 ENV discovery.type=single-node
 ENV bootstrap.memory_lock=true
 ENV OPENSEARCH_JAVA_OPTS="-Xms512m -Xmx512m"
 ENV DISABLE_INSTALL_DEMO_CONFIG=true
 ENV DISABLE_SECURITY_PLUGIN=false
-ENV OPENSEARCH_INITIAL_ADMIN_PASSWORD=${PAX_OS_EG_PWD}
 
 USER opensearch
+ENTRYPOINT ["/usr/local/bin/opensearch-secret-entry.sh"]

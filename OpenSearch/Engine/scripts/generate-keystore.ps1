@@ -1,9 +1,5 @@
-# Load .env file
-Get-Content .env | ForEach-Object {
-    if ($_ -match "^\s*([^#=]+)\s*=\s*(.*)\s*$") {
-        [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2])
-    }
-}
+$payamax = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)))
+& (Join-Path $payamax "scripts\secrets.ps1") -Repo $PSScriptRoot | Out-Null
 
 # Directories
 $src = ".tls"
