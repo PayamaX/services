@@ -41,34 +41,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-<<<<<<< HEAD
 
-  # pax_admin:
-  #   profiles:
-  #     - api
-  #     - admin
-  #     - full
-  #   image: ghcr.io/payamax/admin-go:${PAX_TAG}
-  #   hostname: pax-admin
-  #   build:
-  #     context: ./PayamaX/Admin/
-  #     dockerfile: Dockerfile
-  #     args:
-  #       PAX_AD_VER: ${PAX_TAG}
-  #       PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
-  #       PAX_KC_URL: ${PAX_KC_URL}
-  #       PAX_KC_REALM: ${PAX_KC_REALM}
-  #       PAX_API_URL: ${PAX_API_URL}
-  #   container_name: pax__svc__pax_ad
-  #   restart: always
-  #   depends_on:
-  #     pax_api:
-  #       condition: service_healthy
-  #   ports:
-  #     - "18101:80"
-
-=======
-  
   pax_admin:
     image: ghcr.io/payamax/admin-go:${PAX_TAG}
     hostname: pax-admin
@@ -87,8 +60,7 @@ services:
         condition: service_healthy
     ports:
       - "18101:80"
-  
->>>>>>> ba265ba (Uncomment and configure pax_admin service in Docker Compose)
+
   nginx:
     build:
       context: ./NGinX/
@@ -98,6 +70,7 @@ services:
     image: ghcr.io/payamax/nginx-go:${PAX_TAG}
     container_name: pax__svc__nginx
     hostname: pax-nginx
+    restart: always
     secrets:
       - source: cloudflare_api_token
         target: /etc/cloudflare.token
@@ -116,13 +89,7 @@ services:
       - sw-s3
       - kckc
       - pax_api
-<<<<<<< HEAD
-      #- pax_admin
-
-=======
       - pax_admin
-  
->>>>>>> ba265ba (Uncomment and configure pax_admin service in Docker Compose)
   sw-mt:
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_master

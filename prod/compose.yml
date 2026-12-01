@@ -78,7 +78,7 @@ services:
       start_period: 60s
 
   pgdb:
-    image: ghcr.io/payamax/pgxdb-go:main
+    image: ghcr.io/payamax/pgxdb-go:_
     pull_policy: always
     container_name: pax__prd__pg_eg
     restart: always
@@ -88,6 +88,7 @@ services:
       - ./pg:/var/lib/postgresql
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+      POSTGRES_PASSWORD: ""
     secrets:
       - pg_password
       - pg_pax_owner_password
@@ -129,25 +130,23 @@ services:
         condition: service_healthy
 
   watchtower:
-    image: containrrr/watchtower:latest
+    image: docker.arvancloud.ir/nickfedor/watchtower:latest
     pull_policy: always
-    container_name: pax__prd__watchtower
+    container_name: pax__prd__wt
     restart: always
     labels:
       com.centurylinklabs.watchtower.scope: pax-prd
     environment:
       WATCHTOWER_SCOPE: pax-prd
-      WATCHTOWER_POLL_INTERVAL: "300"
+      WATCHTOWER_POLL_INTERVAL: "10"
+      WATCHTOWER_DEBUG: "false"
       WATCHTOWER_CLEANUP: "true"
-      WATCHTOWER_ROLLING_RESTART: "true"
       WATCHTOWER_INCLUDE_STOPPED: "true"
       WATCHTOWER_REVIVE_STOPPED: "true"
       WATCHTOWER_TIMEOUT: "60"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-    secrets:
-      - source: docker_config
-        target: /config.json
+      - /root/.docker/config.json:/config.json:ro
 
 volumes:
   pax_sw_vl:
