@@ -1,0 +1,12 @@
+ARG PAX_PG_FW_VER
+FROM flyway/flyway:${PAX_PG_FW_VER}
+
+USER root
+
+COPY fw.sh /flyway/fw.sh
+RUN chmod 755 /flyway/fw.sh
+
+ENTRYPOINT ["/flyway/fw.sh"]
+
+# Last layer. A new SQL file changes only this layer, on top of the Flyway image.
+COPY migrations/ /flyway/sql

@@ -21,12 +21,10 @@ ddl_fw_pwd="$(read_secret /run/secrets/pg_pax_ddl_fw_password)"
 
 echo "Running Flyway migrations..."
 
-flyway \
+exec flyway \
     -X \
-    -url="jdbc:postgresql://localhost:5432/pax" \
+    -url="jdbc:postgresql://pgdb:5432/pax" \
     -user="pax_ddl_fw" \
     -password="$ddl_fw_pwd" \
-    -locations="filesystem:/migrations" \
+    -locations="filesystem:/flyway/sql" \
     migrate
-
-echo "Flyway completed."

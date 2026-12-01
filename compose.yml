@@ -25,6 +25,8 @@ services:
     depends_on:
       pgdb:
         condition: service_healthy
+      pgfw:
+        condition: service_completed_successfully
       oseg:
         condition: service_healthy
     ports:
@@ -162,8 +164,6 @@ services:
       dockerfile: Dockerfile
       args:
         PAX_PG_EG_VER: ${PAX_PG_EG_VER}
-        PAX_PG_FW_VER: ${PAX_PG_FW_VER}
-        PAX_JRE_VER: ${PAX_JRE_VER}
         PAX_PG_PG_USR: ${PAX_PG_PG_USR}
         PAX_PG_PG_DB: ${PAX_PG_PG_DB}
     environment:
@@ -183,6 +183,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  pgfw:
+    image: ghcr.io/payamax/pgxfw-go:${PAX_TAG}
+    build:
+      context: ./Postgres/Engine/
+      dockerfile: Dockerfile.fw
+      args:
+        PAX_PG_FW_VER: ${PAX_PG_FW_VER}
+    secrets:
+      - pg_pax_ddl_fw_password
+    container_name: pax__svc__pg_fw
+    depends_on:
+      pgdb:
+        condition: service_healthy
+    restart: on-failure:5
   pgui:
     image: ghcr.io/payamax/pgxui-go:${PAX_TAG}
     build:
