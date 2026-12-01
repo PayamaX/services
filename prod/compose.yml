@@ -1,6 +1,6 @@
 services:
   pax_api:
-    image: ghcr.io/payamax/api-go:main
+    image: ghcr.io/payamax/api-go:_
     pull_policy: always
     hostname: pax-api
     container_name: pax__prd__api
@@ -45,7 +45,7 @@ services:
         condition: service_healthy
 
   nginx:
-    image: ghcr.io/payamax/nginx-go:main
+    image: ghcr.io/payamax/nginx-go:_
     pull_policy: always
     container_name: pax__prd__nginx
     hostname: pax-nginx
@@ -101,7 +101,7 @@ services:
       timeout: 5s
       retries: 5
   pgfw:
-    image: ghcr.io/payamax/pgxfw-go:main
+    image: ghcr.io/payamax/pgxfw-go:_
     pull_policy: always
     container_name: pax__prd__pg_fw
     labels:
@@ -113,7 +113,7 @@ services:
       - pg_pax_ddl_fw_password
     restart: on-failure:5
   kckc:
-    image: ghcr.io/payamax/kcxkc-go:main
+    image: ghcr.io/payamax/kcxkc-go:_
     pull_policy: always
     container_name: pax__prd__kc_eg
     hostname: kc
@@ -129,7 +129,7 @@ services:
       pgdb:
         condition: service_healthy
 
-  watchtower:
+  wt:
     image: docker.arvancloud.ir/nickfedor/watchtower:latest
     pull_policy: always
     container_name: pax__prd__wt
