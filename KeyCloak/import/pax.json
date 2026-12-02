@@ -688,12 +688,14 @@
 				"https://admin.pax.no1.ir:1443/*",
 				"https://macad.gymbo.ir/*",
 				"https://winad.gymbo.ir/*",
+				"http://localhost:19100/*",
 				"http://localhost:5173/*"
 			],
 			"webOrigins": [
 				"https://admin.pax.no1.ir:1443",
 				"https://winad.gymbo.ir",
 				"https://macad.gymbo.ir",
+				"http://localhost:19100",
 				"http://localhost:5173"
 			],
 			"notBefore": 0,
