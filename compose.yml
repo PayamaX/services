@@ -25,6 +25,8 @@ services:
     depends_on:
       pgdb:
         condition: service_healthy
+      pgfw:
+        condition: service_completed_successfully
       oseg:
         condition: service_healthy
     ports:
@@ -39,34 +41,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-<<<<<<< HEAD
 
-  # pax_admin:
-  #   profiles:
-  #     - api
-  #     - admin
-  #     - full
-  #   image: ghcr.io/payamax/admin-go:${PAX_TAG}
-  #   hostname: pax-admin
-  #   build:
-  #     context: ./PayamaX/Admin/
-  #     dockerfile: Dockerfile
-  #     args:
-  #       PAX_AD_VER: ${PAX_TAG}
-  #       PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
-  #       PAX_KC_URL: ${PAX_KC_URL}
-  #       PAX_KC_REALM: ${PAX_KC_REALM}
-  #       PAX_API_URL: ${PAX_API_URL}
-  #   container_name: pax__svc__pax_ad
-  #   restart: always
-  #   depends_on:
-  #     pax_api:
-  #       condition: service_healthy
-  #   ports:
-  #     - "18101:80"
-
-=======
-  
   pax_admin:
     image: ghcr.io/payamax/admin-go:${PAX_TAG}
     hostname: pax-admin
@@ -85,8 +60,7 @@ services:
         condition: service_healthy
     ports:
       - "18101:80"
-  
->>>>>>> ba265ba (Uncomment and configure pax_admin service in Docker Compose)
+
   nginx:
     build:
       context: ./NGinX/
@@ -96,6 +70,7 @@ services:
     image: ghcr.io/payamax/nginx-go:${PAX_TAG}
     container_name: pax__svc__nginx
     hostname: pax-nginx
+    restart: always
     secrets:
       - source: cloudflare_api_token
         target: /etc/cloudflare.token
@@ -114,13 +89,7 @@ services:
       - sw-s3
       - kckc
       - pax_api
-<<<<<<< HEAD
-      #- pax_admin
-
-=======
       - pax_admin
-  
->>>>>>> ba265ba (Uncomment and configure pax_admin service in Docker Compose)
   sw-mt:
     image: chrislusf/seaweedfs:latest
     container_name: pax__svc__sw_master
@@ -162,8 +131,6 @@ services:
       dockerfile: Dockerfile
       args:
         PAX_PG_EG_VER: ${PAX_PG_EG_VER}
-        PAX_PG_FW_VER: ${PAX_PG_FW_VER}
-        PAX_JRE_VER: ${PAX_JRE_VER}
         PAX_PG_PG_USR: ${PAX_PG_PG_USR}
         PAX_PG_PG_DB: ${PAX_PG_PG_DB}
     environment:
@@ -183,6 +150,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  pgfw:
+    image: ghcr.io/payamax/pgxfw-go:${PAX_TAG}
+    build:
+      context: ./Postgres/Engine/
+      dockerfile: Dockerfile.fw
+      args:
+        PAX_PG_FW_VER: ${PAX_PG_FW_VER}
+    secrets:
+      - pg_pax_ddl_fw_password
+    container_name: pax__svc__pg_fw
+    depends_on:
+      pgdb:
+        condition: service_healthy
+    restart: on-failure:5
   pgui:
     image: ghcr.io/payamax/pgxui-go:${PAX_TAG}
     build:

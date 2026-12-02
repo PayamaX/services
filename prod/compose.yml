@@ -1,13 +1,17 @@
 services:
   pax_api:
-    image: ghcr.io/payamax/api-go:batch-payamak-report
+    image: ghcr.io/payamax/api-go:main
     pull_policy: always
     hostname: pax-api
     container_name: pax__prd__api
     restart: always
+    labels:
+      com.centurylinklabs.watchtower.scope: pax-prd
     depends_on:
       pgdb:
         condition: service_healthy
+      pgfw:
+        condition: service_completed_successfully
     environment:
       SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
     secrets:
@@ -29,20 +33,24 @@ services:
       start_period: 10s
 
   pax_admin:
-    image: ghcr.io/payamax/admin-go:batch-payamak-report
+    image: ghcr.io/payamax/admin-go:main
     pull_policy: always
     hostname: pax-admin
     container_name: pax__prd__admin
     restart: always
+    labels:
+      com.centurylinklabs.watchtower.scope: pax-prd
     depends_on:
       pax_api:
         condition: service_healthy
 
   nginx:
-    image: ghcr.io/payamax/nginx-go:batch-payamak-report
+    image: ghcr.io/payamax/nginx-go:main
     pull_policy: always
     container_name: pax__prd__nginx
     hostname: pax-nginx
+    labels:
+      com.centurylinklabs.watchtower.scope: pax-prd
     environment:
       PAX_NGINX_SSL: "true"
     secrets:
@@ -58,16 +66,29 @@ services:
       - kckc
       - pax_api
       - pax_admin
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -S -O /dev/null -T 5 http://127.0.0.1:18000/ 2>&1 | grep -q HTTP/",
+        ]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   pgdb:
-    image: ghcr.io/payamax/pgxdb-go:batch-payamak-report
+    image: ghcr.io/payamax/pgxdb-go:main
     pull_policy: always
     container_name: pax__prd__pg_eg
     restart: always
+    labels:
+      com.centurylinklabs.watchtower.scope: pax-prd
     volumes:
       - ./pg:/var/lib/postgresql
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+      POSTGRES_PASSWORD: ""
     secrets:
       - pg_password
       - pg_pax_owner_password
@@ -79,11 +100,25 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  pgfw:
+    image: ghcr.io/payamax/pgxfw-go:main
+    pull_policy: always
+    container_name: pax__prd__pg_fw
+    labels:
+      com.centurylinklabs.watchtower.scope: pax-prd
+    depends_on:
+      pgdb:
+        condition: service_healthy
+    secrets:
+      - pg_pax_ddl_fw_password
+    restart: on-failure:5
   kckc:
-    image: ghcr.io/payamax/kcxkc-go:batch-payamak-report
+    image: ghcr.io/payamax/kcxkc-go:main
     pull_policy: always
     container_name: pax__prd__kc_eg
     hostname: kc
+    labels:
+      com.centurylinklabs.watchtower.scope: pax-prd
     restart: always
     ports:
       - "17103:8080"
@@ -93,6 +128,25 @@ services:
     depends_on:
       pgdb:
         condition: service_healthy
+
+  wt:
+    image: docker.arvancloud.ir/nickfedor/watchtower:latest
+    pull_policy: always
+    container_name: pax__prd__wt
+    restart: always
+    labels:
+      com.centurylinklabs.watchtower.scope: pax-prd
+    environment:
+      WATCHTOWER_SCOPE: pax-prd
+      WATCHTOWER_POLL_INTERVAL: "10"
+      WATCHTOWER_DEBUG: "false"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_INCLUDE_STOPPED: "true"
+      WATCHTOWER_REVIVE_STOPPED: "true"
+      WATCHTOWER_TIMEOUT: "60"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /root/.docker/config.json:/config.json:ro
 
 volumes:
   pax_sw_vl:
@@ -117,3 +171,5 @@ secrets:
     file: ./.secrets/kc_admin_password
   cloudflare_api_token:
     file: ./.secrets/cloudflare_api_token
+  docker_config:
+    file: ./.secrets/docker_config.json

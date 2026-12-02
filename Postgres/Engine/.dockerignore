@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!Dockerfile.fw
+!pg.sh
+!fw.sh
+!migrations/
+!migrations/**
