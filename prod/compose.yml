@@ -1,6 +1,6 @@
 services:
   pax_api:
-    image: ghcr.io/payamax/api-go:_
+    image: ghcr.io/payamax/api-go:main
     pull_policy: always
     hostname: pax-api
     container_name: pax__prd__api
@@ -33,7 +33,7 @@ services:
       start_period: 10s
 
   pax_admin:
-    image: ghcr.io/payamax/admin-go:_
+    image: ghcr.io/payamax/admin-go:main
     pull_policy: always
     hostname: pax-admin
     container_name: pax__prd__admin
@@ -45,7 +45,7 @@ services:
         condition: service_healthy
 
   nginx:
-    image: ghcr.io/payamax/nginx-go:_
+    image: ghcr.io/payamax/nginx-go:main
     pull_policy: always
     container_name: pax__prd__nginx
     hostname: pax-nginx
@@ -78,7 +78,7 @@ services:
       start_period: 60s
 
   pgdb:
-    image: ghcr.io/payamax/pgxdb-go:_
+    image: ghcr.io/payamax/pgxdb-go:main
     pull_policy: always
     container_name: pax__prd__pg_eg
     restart: always
@@ -101,7 +101,7 @@ services:
       timeout: 5s
       retries: 5
   pgfw:
-    image: ghcr.io/payamax/pgxfw-go:_
+    image: ghcr.io/payamax/pgxfw-go:main
     pull_policy: always
     container_name: pax__prd__pg_fw
     labels:
@@ -113,7 +113,7 @@ services:
       - pg_pax_ddl_fw_password
     restart: on-failure:5
   kckc:
-    image: ghcr.io/payamax/kcxkc-go:_
+    image: ghcr.io/payamax/kcxkc-go:main
     pull_policy: always
     container_name: pax__prd__kc_eg
     hostname: kc
