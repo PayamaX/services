@@ -11,8 +11,11 @@ services:
       pgdb:
         condition: service_healthy
     environment:
+      SPRING_PROFILES_ACTIVE: prod
       SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
-      SWAGGER_ACCESS_ALLOWED_IP_RANGES_3: 159.65.218.40
+      SWAGGER_ACCESS_ALLOWED_IP_RANGES_0: 159.65.218.40
+      SWAGGER_ACCESS_ALLOWED_IP_RANGES_1: 159.65.218.40
+      SWAGGER_ACCESS_ALLOWED_IP_RANGES_2: 159.65.218.40
     secrets:
       - source: pg_pax_ddl_fw_password
         target: spring.flyway.password
@@ -48,6 +51,7 @@ services:
     pull_policy: always
     container_name: pax__prd__nginx
     hostname: pax-nginx
+    restart: always
     labels:
       com.centurylinklabs.watchtower.scope: pax-prd
     environment:
@@ -61,10 +65,7 @@ services:
     ports:
       - "8080:80"
       - "1443:443"
-    depends_on:
-      - kckc
-      - pax_api
-      - pax_admin
+
     healthcheck:
       test:
         [
@@ -99,6 +100,27 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  pgui:
+    image: ghcr.io/payamax/pgxui-go:main
+    pull_policy: always
+    container_name: pax__prd__pg_mg
+    restart: always
+    labels:
+      com.centurylinklabs.watchtower.scope: pax-prd
+    environment:
+      PGADMIN_DEFAULT_EMAIL: db@pax.no1.ir
+    secrets:
+      - pgadmin_password
+      - pg_password
+      - pg_pax_owner_password
+      - pg_pax_ddl_fw_password
+      - pg_pax_dml_api_password
+      - pg_kc_owner_password
+    depends_on:
+      pgdb:
+        condition: service_healthy
+
   kckc:
     image: ghcr.io/payamax/kcxkc-go:main
     pull_policy: always
@@ -154,6 +176,8 @@ secrets:
     file: ./.secrets/pg_pax_dml_api_password
   pg_kc_owner_password:
     file: ./.secrets/pg_kc_owner_password
+  pgadmin_password:
+    file: ./.secrets/pgadmin_password
   kc_admin_password:
     file: ./.secrets/kc_admin_password
   cloudflare_api_token:
