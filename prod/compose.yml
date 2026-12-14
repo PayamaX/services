@@ -12,6 +12,7 @@ services:
         condition: service_healthy
     environment:
       SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
+      SWAGGER_ACCESS_ALLOWED_IP_RANGES_3: 159.65.218.40
     secrets:
       - source: pg_pax_ddl_fw_password
         target: spring.flyway.password
