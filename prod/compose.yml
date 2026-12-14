@@ -10,8 +10,6 @@ services:
     depends_on:
       pgdb:
         condition: service_healthy
-      pgfw:
-        condition: service_completed_successfully
     environment:
       SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
     secrets:
@@ -100,18 +98,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-  pgfw:
-    image: ghcr.io/payamax/pgxfw-go:main
-    pull_policy: always
-    container_name: pax__prd__pg_fw
-    labels:
-      com.centurylinklabs.watchtower.scope: pax-prd
-    depends_on:
-      pgdb:
-        condition: service_healthy
-    secrets:
-      - pg_pax_ddl_fw_password
-    restart: on-failure:5
   kckc:
     image: ghcr.io/payamax/kcxkc-go:main
     pull_policy: always
