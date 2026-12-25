@@ -109,7 +109,7 @@ services:
     labels:
       com.centurylinklabs.watchtower.scope: pax-prd
     environment:
-      PGADMIN_DEFAULT_EMAIL: db@pax.no1.ir
+      PGADMIN_DEFAULT_EMAIL: ${PAX_PG_MG_EMAIL}
     secrets:
       - pgadmin_password
       - pg_password

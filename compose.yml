@@ -152,6 +152,17 @@ services:
     depends_on:
       pgdb:
         condition: service_healthy
+    healthcheck:
+      # Passes only when Keycloak itself reports ready (HTTP 200).
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/ready HTTP/1.0\r\n\r\n' >&3 && read -r _ status _ <&3 && [ "$$status" = 200 ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
 
 volumes:
   pax_pg:
