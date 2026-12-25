@@ -34,11 +34,11 @@ services:
       retries: 3
       start_period: 10s
 
-  pax_admin:
-    image: ghcr.io/payamax/admin-go:main
+  pax_amn:
+    image: ghcr.io/payamax/amn-go:main
     pull_policy: always
-    hostname: pax-admin
-    container_name: pax__prd__admin
+    hostname: pax-amn
+    container_name: pax__prd__amn
     restart: always
     labels:
       com.centurylinklabs.watchtower.scope: pax-prd
