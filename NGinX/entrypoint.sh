@@ -71,7 +71,7 @@ email="${CERTBOT_EMAIL:-admin@pax.no1.ir}"
 creds=/etc/cloudflare.ini
 propagation="${CERTBOT_DNS_PROPAGATION_SECONDS:-30}"
 
-for domain in api.pax.no1.ir auth.pax.no1.ir admin.pax.no1.ir; do
+for domain in pax.no1.ir; do
     certbot certonly \
         --non-interactive \
         --agree-tos \
@@ -82,7 +82,8 @@ for domain in api.pax.no1.ir auth.pax.no1.ir admin.pax.no1.ir; do
         --dns-cloudflare-propagation-seconds "$propagation" \
         --keep-until-expiring \
         --cert-name "$domain" \
-        -d "$domain"
+        -d "$domain" \
+        -d "*.$domain"
 done
 
 # Certbot recommends renewing twice a day. Reload nginx only when a cert changes.
