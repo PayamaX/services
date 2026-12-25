@@ -107,6 +107,6 @@ jobs:
             PAX_AP_VER=${{ env.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
             PAX_AUTH_REALM_URL=${{ vars.PAX_AUTH_REALM_URL }}
-            PAX_ADMIN_URL=${{ vars.PAX_ADMIN_URL }}
+            PAX_AMN_URL=${{ vars.PAX_AMN_URL }}
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ env.PAX_TAG }}

@@ -42,7 +42,7 @@ try {
 
 
 	Write-Host "PAX_AUTH_REALM_URL: $env:PAX_AUTH_REALM_URL"
-	Write-Host "PAX_ADMIN_URL: $env:PAX_ADMIN_URL"
+	Write-Host "PAX_AMN_URL: $env:PAX_AMN_URL"
 
 
 	if ($container) {

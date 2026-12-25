@@ -10,7 +10,7 @@ services:
         PAX_AP_VER: ${PAX_TAG}
         PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
         PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
-        PAX_ADMIN_URL: ${PAX_ADMIN_URL}
+        PAX_AMN_URL: ${PAX_AMN_URL}
     container_name: pax__svc__api
     restart: always
     environment:
