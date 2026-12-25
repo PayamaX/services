@@ -1,14 +1,14 @@
-name: PayamaX Admin
+name: PayamaX Api
 
 on:
   push:
     paths:
-      - PayamaX/Admin/**
-      - .github/workflows/PayamaXAdmin.yml
+      - PayamaX/Api/**
+      - .github/workflows/pax-api-local.yml
   workflow_dispatch:
 
 jobs:
-  build-admin:
+  build-api:
     runs-on: ubuntu-latest
 
     steps:
@@ -22,8 +22,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Prepare
+        run: |
+          mkdir -p PayamaX/Api/.tls
+
+          cat > PayamaX/Api/.tls/root-ca.pem <<'EOF'
+          ${{ vars.ROOT_CA_PUB_PEM }}
+          EOF
+
+          cat > PayamaX/Api/.tls/client.pem <<'EOF'
+          ${{ vars.CLIENT_PUB_PEM }}
+          EOF
+
+          cat > PayamaX/Api/.tls/client-key.pem <<'EOF'
+          ${{ secrets.CLIENT_KEY_PEM }}
+          EOF
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Lowercase repository owner
+        run: |
+          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Push?
+        run: echo ${{ github.ref == 'refs/heads/main' }}
 
       - name: Check Workspace token
         id: workspace
@@ -70,27 +96,17 @@ jobs:
           trap cleanup EXIT
           bash .payamax-workspace/.github/scripts/tag.sh
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Lowercase repository owner
-        run: |
-          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
-
-      - name: Push?
-        run: echo ${{ github.ref == 'refs/heads/main' }}
-
-      - name: Build PayamaX Admin
+      - name: Build PayamaX Api
         uses: docker/build-push-action@v7
         with:
-          context: ./PayamaX/Admin
+          context: ./PayamaX/Api
           push: true
           platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
-            PAX_AD_VER=${{ env.PAX_TAG }}
+            PAX_AP_VER=${{ env.PAX_TAG }}
             PAX_IMAGES_SUFFIX=${{ env.PAX_IMAGES_SUFFIX }}
             PAX_AUTH_REALM_URL=${{ vars.PAX_AUTH_REALM_URL }}
-            PAX_API_URL=${{ vars.PAX_API_URL }}
+            PAX_ADMIN_URL=${{ vars.PAX_ADMIN_URL }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ env.PAX_TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/api-go:${{ env.PAX_TAG }}

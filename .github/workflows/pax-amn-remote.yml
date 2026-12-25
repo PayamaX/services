@@ -2,7 +2,7 @@ name: PayamaX Admin Rebuild
 
 on:
   repository_dispatch:
-    types: [admin-image-published]
+    types: [amn-image-published]
   workflow_dispatch:
     inputs:
       PAX_TAG:
@@ -11,7 +11,7 @@ on:
         type: string
 
 jobs:
-  rebuild-admin:
+  rebuild-amn:
     runs-on: ubuntu-latest
 
     steps:
@@ -107,4 +107,4 @@ jobs:
             PAX_AUTH_REALM_URL=${{ vars.PAX_AUTH_REALM_URL }}
             PAX_API_URL=${{ vars.PAX_API_URL }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ env.PAX_TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/amn-go:${{ env.PAX_TAG }}

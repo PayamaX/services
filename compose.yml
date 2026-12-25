@@ -4,7 +4,7 @@ services:
     hostname: pax-api
     pull_policy: build
     build:
-      context: ./PayamaX/Api/
+      context: ./PayamaX/api/
       dockerfile: Dockerfile
       args:
         PAX_AP_VER: ${PAX_TAG}
@@ -42,7 +42,7 @@ services:
     image: ghcr.io/payamax/amn-go:${PAX_TAG}
     hostname: pax-amn
     build:
-      context: ./PayamaX/Admin/
+      context: ./PayamaX/amn/
       dockerfile: Dockerfile
       args:
         PAX_AD_VER: ${PAX_TAG}
