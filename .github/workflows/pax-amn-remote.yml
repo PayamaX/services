@@ -1,8 +1,13 @@
 name: PayamaX Admin Rebuild
 
 on:
+  # Lets GitHub register this workflow while it lives only on a non-default
+  # branch, so workflow_dispatch can target it. The job is skipped on push.
+  push:
+    paths:
+      - .github/workflows/pax-amn-remote.yml
   repository_dispatch:
-    types: [admin-image-published]
+    types: [amn-image-published]
   workflow_dispatch:
     inputs:
       PAX_TAG:
@@ -11,7 +16,8 @@ on:
         type: string
 
 jobs:
-  rebuild-admin:
+  rebuild-amn:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
 
     steps:
@@ -28,14 +34,14 @@ jobs:
       - name: Check Workspace token
         id: workspace
         env:
-          WORKSPACE_REPO_TOKEN: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          PAX_REPOS_TOKEN: ${{ secrets.PAX_REPOS_TOKEN }}
           BRANCH: ${{ github.ref_name }}
         run: |
-          if [ -z "${WORKSPACE_REPO_TOKEN}" ]; then
-            echo "::error::Repository secret WORKSPACE_REPO_TOKEN is missing. Create a fine-grained PAT with contents read on PayamaX/Workspace and store it as WORKSPACE_REPO_TOKEN."
+          if [ -z "${PAX_REPOS_TOKEN}" ]; then
+            echo "::error::Repository secret PAX_REPOS_TOKEN is missing. Create a fine-grained PAT with contents read on PayamaX/Workspace and store it as PAX_REPOS_TOKEN."
             exit 1
           fi
-          if GIT_TERMINAL_PROMPT=0 git -c "http.extraHeader=AUTHORIZATION: bearer ${WORKSPACE_REPO_TOKEN}" \
+          if GIT_TERMINAL_PROMPT=0 git -c "http.extraHeader=AUTHORIZATION: bearer ${PAX_REPOS_TOKEN}" \
             ls-remote --exit-code --heads "${GITHUB_SERVER_URL}/PayamaX/Workspace.git" "refs/heads/${BRANCH}" >/dev/null; then
             ref="$BRANCH"
           else
@@ -55,7 +61,7 @@ jobs:
         with:
           repository: PayamaX/Workspace
           ref: ${{ steps.workspace.outputs.ref }}
-          token: ${{ secrets.WORKSPACE_REPO_TOKEN }}
+          token: ${{ secrets.PAX_REPOS_TOKEN }}
           path: .payamax-workspace
           persist-credentials: false
           sparse-checkout: .github/scripts
@@ -97,7 +103,7 @@ jobs:
       - name: Build PayamaX Admin
         uses: docker/build-push-action@v7
         with:
-          context: ./PayamaX/Admin
+          context: ./PayamaX/amn
           push: true
           platforms: linux/amd64,linux/arm64
           build-args: |
@@ -107,4 +113,4 @@ jobs:
             PAX_AUTH_REALM_URL=${{ vars.PAX_AUTH_REALM_URL }}
             PAX_API_URL=${{ vars.PAX_API_URL }}
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/admin-go:${{ env.PAX_TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/amn-go:${{ env.PAX_TAG }}
