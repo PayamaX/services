@@ -46,6 +46,9 @@ GRANT pax_ddl TO pax_ddl_fw;
 CREATE USER pax_dml_api WITH LOGIN PASSWORD :'dml_api_pwd' NOSUPERUSER NOCREATEDB;
 GRANT pax_dml TO pax_dml_api;
 
+-- Flyway's tables belong to pax_ddl_fw, so these need pax_dml to read/write them
+GRANT pax_dml TO pax_owner, pax_ddl;
+
 -- ---------------------------------------------------------------------------
 -- Database
 -- ---------------------------------------------------------------------------
