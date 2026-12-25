@@ -312,7 +312,7 @@
 			],
 			"admin-cli": [],
 			"account-console": [],
-			"Admin": [
+			"AMN": [
 				{
 					"id": "c16f610f-286e-4111-965e-939017ab77c6",
 					"name": "ADMIN",
@@ -490,11 +490,11 @@
 		{
 			"id": "b4febc67-a0d7-416b-a383-27cd83266d83",
 			"createdTimestamp": 1793721349246,
-			"username": "admin@pax.ir",
+			"username": "appadmin@behzadian.com",
 			"enabled": true,
 			"totp": false,
 			"emailVerified": true,
-			"email": "admin@pax.ir",
+			"email": "appadmin@behzadian.com",
 			"credentials": [
 				{
 					"id": "e3acecae-83a0-4c84-94d8-5fdcf54b89a4",
@@ -514,7 +514,7 @@
 				"SwaggerUI": [
 					"ADMIN"
 				],
-				"Admin": [
+				"AMN": [
 					"ADMIN"
 				]
 			},
@@ -524,11 +524,11 @@
 		{
 			"id": "29423264-0c89-425d-b270-7a4d581020bd",
 			"createdTimestamp": 1793721197677,
-			"username": "user@pax.ir",
+			"username": "appuser@behzadian.com",
 			"enabled": true,
 			"totp": false,
 			"emailVerified": true,
-			"email": "user@pax.ir",
+			"email": "appuser@behzadian.com",
 			"credentials": [
 				{
 					"id": "4957fe3f-8986-4f64-899f-05b4def2b45e",
@@ -674,7 +674,7 @@
 		},
 		{
 			"id": "0d015648-0429-4e78-93ea-c452d11eaa3c",
-			"clientId": "Admin",
+			"clientId": "AMN",
 			"name": "",
 			"description": "",
 			"rootUrl": "",
@@ -688,15 +688,50 @@
 				"https://admin.pax.no1.ir:1443/*",
 				"https://macad.gymbo.ir/*",
 				"https://winad.gymbo.ir/*",
-				"http://localhost:19100/*",
-				"http://localhost:5173/*"
+				"http://localhost:18102/*",
+				"http://localhost:18202/*",
+				"http://localhost:18302/*",
+				"http://localhost:18402/*",
+				"http://localhost:18502/*",
+				"http://localhost:18602/*",
+				"http://localhost:18702/*",
+				"http://localhost:18802/*",
+				"http://localhost:18902/*",
+				"http://localhost:18192/*",
+				"http://localhost:18292/*",
+				"http://localhost:18392/*",
+				"http://localhost:18492/*",
+				"http://localhost:18592/*",
+				"http://localhost:18692/*",
+				"http://localhost:18792/*",
+				"http://localhost:18892/*",
+				"http://localhost:18992/*",
+				"http://localhost:5182/*"
 			],
 			"webOrigins": [
 				"https://admin.pax.no1.ir:1443",
 				"https://winad.gymbo.ir",
 				"https://macad.gymbo.ir",
+				"http://localhost:18102",
+				"http://localhost:18202",
+				"http://localhost:18302",
+				"http://localhost:18402",
+				"http://localhost:18502",
+				"http://localhost:18602",
+				"http://localhost:18702",
+				"http://localhost:18802",
+				"http://localhost:18902",
+				"http://localhost:18192",
+				"http://localhost:18292",
+				"http://localhost:18392",
+				"http://localhost:18492",
+				"http://localhost:18592",
+				"http://localhost:18692",
+				"http://localhost:18792",
+				"http://localhost:18892",
+				"http://localhost:18992",
 				"http://localhost:19100",
-				"http://localhost:5173"
+				"http://localhost:5182"
 			],
 			"notBefore": 0,
 			"bearerOnly": false,
@@ -981,16 +1016,53 @@
 			"alwaysDisplayInConsole": false,
 			"clientAuthenticatorType": "client-secret",
 			"redirectUris": [
-				"http://localhost:8080/swagger-ui/oauth2-redirect.html",
-				"https://api.pax.no1.ir:1443/swagger-ui/oauth2-redirect.html",
-				"https://macapi.gymbo.ir/swagger-ui/oauth2-redirect.html",
-				"https://winapi.gymbo.ir/swagger-ui/oauth2-redirect.html"
+				"https://api.pax.no1.ir:1443/*",
+				"https://macapi.gymbo.ir/*",
+				"https://winapi.gymbo.ir/*",
+				"http://localhost:18100/*",
+				"http://localhost:18200/*",
+				"http://localhost:18300/*",
+				"http://localhost:18400/*",
+				"http://localhost:18500/*",
+				"http://localhost:18600/*",
+				"http://localhost:18700/*",
+				"http://localhost:18800/*",
+				"http://localhost:18900/*",
+				"http://localhost:18190/*",
+				"http://localhost:18290/*",
+				"http://localhost:18390/*",
+				"http://localhost:18490/*",
+				"http://localhost:18590/*",
+				"http://localhost:18690/*",
+				"http://localhost:18790/*",
+				"http://localhost:18890/*",
+				"http://localhost:18990/*",
+				"http://localhost:8080/*"
 			],
 			"webOrigins": [
 				"http://localhost:8080",
 				"https://api.pax.no1.ir:1443",
 				"https://winapi.gymbo.ir",
-				"https://macapi.gymbo.ir"
+				"https://macapi.gymbo.ir",
+				"http://localhost:18100",
+				"http://localhost:18200",
+				"http://localhost:18300",
+				"http://localhost:18400",
+				"http://localhost:18500",
+				"http://localhost:18600",
+				"http://localhost:18700",
+				"http://localhost:18800",
+				"http://localhost:18900",
+				"http://localhost:18190",
+				"http://localhost:18290",
+				"http://localhost:18390",
+				"http://localhost:18490",
+				"http://localhost:18590",
+				"http://localhost:18690",
+				"http://localhost:18790",
+				"http://localhost:18890",
+				"http://localhost:18990",
+				"http://localhost:8080"
 			],
 			"notBefore": 0,
 			"bearerOnly": false,

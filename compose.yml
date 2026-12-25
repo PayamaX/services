@@ -25,10 +25,8 @@ services:
     depends_on:
       pgdb:
         condition: service_healthy
-      oseg:
-        condition: service_healthy
     ports:
-      - "18100:8080"
+      - "18190:8080"
     healthcheck:
       test:
         [
@@ -40,9 +38,9 @@ services:
       retries: 3
       start_period: 10s
 
-  pax_admin:
-    image: ghcr.io/payamax/admin-go:${PAX_TAG}
-    hostname: pax-admin
+  pax_amn:
+    image: ghcr.io/payamax/amn-go:${PAX_TAG}
+    hostname: pax-amn
     build:
       context: ./PayamaX/Admin/
       dockerfile: Dockerfile
@@ -51,13 +49,13 @@ services:
         PAX_IMAGES_SUFFIX: ${PAX_IMAGES_SUFFIX}
         PAX_API_URL: ${PAX_API_URL}
         PAX_AUTH_REALM_URL: ${PAX_AUTH_REALM_URL}
-    container_name: pax__svc__admin
+    container_name: pax__svc__amn
     restart: always
     depends_on:
       pax_api:
         condition: service_healthy
     ports:
-      - "18101:80"
+      - "18192:80"
 
   nginx:
     build:
@@ -77,51 +75,16 @@ services:
       - pax_letsencrypt_lib:/var/lib/letsencrypt
     ports:
       - "443:443"
-      - "18000:18000"
-      - "18001:18001"
-      - "18010:18010"
-      - "18011:18011"
-      - "18012:18012"
-      - "18013:18013"
+      - "18100:8000"
+      - "18102:8002"
+      - "18110:8010"
+      - "18111:8011"
+      - "18112:8012"
+      - "18113:8013"
     depends_on:
-      - sw-s3
       - kckc
       - pax_api
-      - pax_admin
-  sw-mt:
-    image: chrislusf/seaweedfs:latest
-    container_name: pax__svc__sw_master
-    hostname: sw-master
-    command: master
-
-  sw-vl:
-    image: chrislusf/seaweedfs:latest
-    container_name: pax__svc__sw_volume
-    hostname: sw-volume
-    command: volume -mserver=sw-mt:9333 -dir=/data
-    depends_on:
-      - sw-mt
-    volumes:
-      - pax_sw_vl:/data
-
-  sw-fl:
-    image: chrislusf/seaweedfs:latest
-    container_name: pax__svc__sw_filer
-    hostname: sw-filer
-    command: filer -master=sw-mt:9333
-    depends_on:
-      - sw-mt
-
-  sw-s3:
-    image: chrislusf/seaweedfs:latest
-    container_name: pax__svc__sw_s3
-    hostname: sw-s3
-    command: s3 -filer=sw-fl:8888
-    environment:
-      - AWS_ACCESS_KEY_ID=FILE_S3_KEY
-      - AWS_SECRET_ACCESS_KEY=SECRET33
-    depends_on:
-      - sw-fl
+      - pax_amn
   pgdb:
     image: ghcr.io/payamax/pgxdb-go:${PAX_TAG}
     build:
@@ -166,7 +129,7 @@ services:
     container_name: pax__svc__pg_mg
     restart: always
     ports:
-      - "18102:80"
+      - "18182:80"
     depends_on:
       pgdb:
         condition: service_healthy
@@ -185,51 +148,9 @@ services:
     hostname: kc
     restart: always
     ports:
-      - "18103:8080"
+      - "18183:8080"
     depends_on:
       pgdb:
-        condition: service_healthy
-
-  oseg:
-    image: ghcr.io/payamax/osxeg-go:${PAX_TAG}
-    build:
-      context: ./OpenSearch/Engine/
-      dockerfile: Dockerfile
-      args:
-        PAX_OS_EG_VER: ${PAX_OS_EG_VER}
-        PAX_ND_VER: ${PAX_ND_VER}
-    secrets:
-      - opensearch_password
-    container_name: pax__svc__os_eg
-    restart: always
-    depends_on:
-      pgdb:
-        condition: service_healthy
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - |
-          pw=$$(tr -d '\r\n' < /run/secrets/opensearch_password)
-          curl -fsS -u "admin:$$pw" -k https://localhost:9200
-      interval: 30s
-      timeout: 10s
-      retries: 12
-      start_period: 60s
-
-  osui:
-    image: ghcr.io/payamax/osxui-go:${PAX_TAG}
-    build:
-      context: ./OpenSearch/UI/
-      dockerfile: Dockerfile
-      args:
-        PAX_OS_UI_VER: ${PAX_OS_UI_VER}
-        PAX_OS_EG_URL: ${PAX_OS_EG_URL}
-    secrets:
-      - opensearch_password
-    container_name: pax__svc__os_ui
-    restart: always
-    depends_on:
-      oseg:
         condition: service_healthy
 
 volumes:
