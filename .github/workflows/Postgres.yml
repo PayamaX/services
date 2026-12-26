@@ -5,6 +5,7 @@ on:
     paths:
       - Postgres/**
       - .github/workflows/Postgres.yml
+      - .github/deps
   workflow_dispatch:
 
 jobs:
