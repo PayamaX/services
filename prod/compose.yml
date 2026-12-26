@@ -13,6 +13,11 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
+      # Replaces the whole list of the API's application.properties, so keep every trusted client here.
+      OAUTH2_AUDIENCES_0: AMN
+      OAUTH2_AUDIENCES_1: SwaggerUI
+      OAUTH2_AUDIENCES_2: AND
+      OAUTH2_AUDIENCES_3: AMP
       SWAGGER_ACCESS_ALLOWED_IP_RANGES_0: 159.65.218.40
       SWAGGER_ACCESS_ALLOWED_IP_RANGES_1: 159.65.218.40
       SWAGGER_ACCESS_ALLOWED_IP_RANGES_2: 159.65.218.40

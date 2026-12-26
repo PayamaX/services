@@ -386,6 +386,15 @@
         "containerId" : "dbe0d8d3-5c2e-4e19-9d95-5145f01cf7e5",
         "attributes" : { }
       } ],
+      "AMP" : [ {
+        "id" : "51410563-e76c-4ce9-a982-ab750773a913",
+        "name" : "ADMIN",
+        "description" : "",
+        "composite" : false,
+        "clientRole" : true,
+        "containerId" : "43b91d0d-7397-4eaa-8886-4a8703156a61",
+        "attributes" : { }
+      } ],
       "Android" : [ {
         "id" : "60ff8965-8c88-435a-8bf0-8bb43e46a7d0",
         "name" : "User",
@@ -461,6 +470,7 @@
     "realmRoles" : [ "default-roles-pax" ],
     "clientRoles" : {
       "AMN" : [ "ADMIN" ],
+      "AMP" : [ "ADMIN" ],
       "SwaggerUI" : [ "ADMIN" ]
     },
     "notBefore" : 0,
@@ -640,6 +650,56 @@
     },
     "fullScopeAllowed" : true,
     "nodeReRegistrationTimeout" : -1,
+    "defaultClientScopes" : [ "web-origins", "acr", "roles", "profile", "basic", "email" ],
+    "optionalClientScopes" : [ "address", "phone", "offline_access", "microprofile-jwt" ]
+  }, {
+    "id" : "43b91d0d-7397-4eaa-8886-4a8703156a61",
+    "clientId" : "AMP",
+    "name" : "",
+    "description" : "",
+    "rootUrl" : "",
+    "adminUrl" : "",
+    "baseUrl" : "",
+    "surrogateAuthRequired" : false,
+    "enabled" : true,
+    "alwaysDisplayInConsole" : false,
+    "clientAuthenticatorType" : "client-secret",
+    "redirectUris" : [ "payamax://auth/login" ],
+    "webOrigins" : [ ],
+    "notBefore" : 0,
+    "bearerOnly" : false,
+    "consentRequired" : false,
+    "standardFlowEnabled" : true,
+    "implicitFlowEnabled" : false,
+    "directAccessGrantsEnabled" : false,
+    "serviceAccountsEnabled" : false,
+    "publicClient" : true,
+    "frontchannelLogout" : true,
+    "protocol" : "openid-connect",
+    "attributes" : {
+      "realm_client" : "false",
+      "oidc.ciba.grant.enabled" : "false",
+      "backchannel.logout.session.required" : "true",
+      "pkce.code.challenge.method" : "S256",
+      "oauth2.device.authorization.grant.enabled" : "false",
+      "backchannel.logout.revoke.offline.tokens" : "false"
+    },
+    "authenticationFlowBindingOverrides" : { },
+    "fullScopeAllowed" : false,
+    "nodeReRegistrationTimeout" : -1,
+    "protocolMappers" : [ {
+      "id" : "27af5059-4460-4c3d-a3ba-dbd1cbe48b11",
+      "name" : "AMP audience",
+      "protocol" : "openid-connect",
+      "protocolMapper" : "oidc-audience-mapper",
+      "consentRequired" : false,
+      "config" : {
+        "included.client.audience" : "AMP",
+        "id.token.claim" : "false",
+        "access.token.claim" : "true",
+        "introspection.token.claim" : "true"
+      }
+    } ],
     "defaultClientScopes" : [ "web-origins", "acr", "roles", "profile", "basic", "email" ],
     "optionalClientScopes" : [ "address", "phone", "offline_access", "microprofile-jwt" ]
   }, {
