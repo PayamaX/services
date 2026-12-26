@@ -5,6 +5,7 @@ on:
     paths:
       - OpenSearch/**
       - .github/workflows/OpenSearch.yml
+      - .github/deps
   workflow_dispatch:
 
 jobs:
